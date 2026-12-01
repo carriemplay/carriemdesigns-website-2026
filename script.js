@@ -366,7 +366,7 @@
 
       try {
         const decryptedHtml = await decryptPortfolioDecks(password);
-        deckMount.innerHTML = decryptedHtml;
+        deckMount.innerHTML = decryptedHtml.replaceAll('assets/images/', 'assets/media/');
         presentations = Array.from(deckMount.querySelectorAll('.gated-presentation'));
 
         if (!presentations.length) {
