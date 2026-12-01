@@ -13,8 +13,30 @@
   }
 
   /* ------------------------------------------------------------------------
-     1b. Shared HTML Partials (footer.html)
+     1b. Shared HTML Partials (header.html & footer.html)
      ------------------------------------------------------------------------ */
+  function setActiveNavLink() {
+    const path = window.location.pathname;
+    const isProjects = path.includes('/projects/') || path.endsWith('/projects.html');
+    const isAbout = path.endsWith('/about.html');
+    const isContact = path.endsWith('/contact.html');
+    const isPortfolio = path.endsWith('/portfolio.html');
+
+    document.querySelectorAll('#primary-nav .site-nav__link').forEach((link) => {
+      const href = link.getAttribute('href') || '';
+      const match =
+        (isProjects && href.endsWith('/projects.html')) ||
+        (isAbout && href.endsWith('/about.html')) ||
+        (isContact && href.endsWith('/contact.html')) ||
+        (isPortfolio && href.endsWith('/portfolio.html'));
+
+      if (match) {
+        link.classList.add('is-active');
+        link.setAttribute('aria-current', 'page');
+      }
+    });
+  }
+
   document.querySelectorAll('[data-include]').forEach((placeholder) => {
     const src = placeholder.dataset.include;
     if (!src) return;
@@ -24,6 +46,10 @@
       .then((html) => {
         if (html) {
           placeholder.outerHTML = html;
+          if (src.includes('header.html')) {
+            setActiveNavLink();
+            initMobileMenu();
+          }
         }
       })
       .catch(() => {});
@@ -141,28 +167,36 @@
   /* ------------------------------------------------------------------------
      3. Mobile Navigation Toggle
      ------------------------------------------------------------------------ */
-  const menuToggle = document.getElementById('menu-toggle') || document.querySelector('.menu-toggle');
-  const primaryNav = document.getElementById('primary-nav');
-
   function closeMobileMenu() {
+    const menuToggle = document.getElementById('menu-toggle') || document.querySelector('.menu-toggle');
+    const primaryNav = document.getElementById('primary-nav');
     if (!primaryNav || !menuToggle) return;
     primaryNav.classList.remove('is-open');
     menuToggle.setAttribute('aria-expanded', 'false');
   }
 
-  if (menuToggle && primaryNav) {
+  function initMobileMenu() {
+    const menuToggle = document.getElementById('menu-toggle') || document.querySelector('.menu-toggle');
+    const primaryNav = document.getElementById('primary-nav');
+    if (!menuToggle || !primaryNav || menuToggle.dataset.bound === 'true') return;
+
+    menuToggle.dataset.bound = 'true';
     menuToggle.addEventListener('click', () => {
       const isOpen = primaryNav.classList.toggle('is-open');
       menuToggle.setAttribute('aria-expanded', String(isOpen));
     });
-
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && primaryNav.classList.contains('is-open')) {
-        closeMobileMenu();
-        menuToggle.focus();
-      }
-    });
   }
+
+  document.addEventListener('keydown', (event) => {
+    const primaryNav = document.getElementById('primary-nav');
+    const menuToggle = document.getElementById('menu-toggle') || document.querySelector('.menu-toggle');
+    if (event.key === 'Escape' && primaryNav && primaryNav.classList.contains('is-open')) {
+      closeMobileMenu();
+      if (menuToggle) menuToggle.focus();
+    }
+  });
+
+  initMobileMenu();
 
   /* ------------------------------------------------------------------------
      4. Obfuscated Email Actions (contact.html & portfolio.html)
@@ -458,7 +492,7 @@
     deckScrubber.innerHTML = '';
 
     slides.forEach((slide, idx) => {
-      const slideNumber = String(idx).padStart(2, '0');
+      const slideNumber = String(idx + 1).padStart(2, '0');
       const fullLabel = slide.getAttribute('data-slide-label') || `Slide ${slideNumber}`;
 
       const btn = document.createElement('button');
