@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projects &amp; AI Workflows — Carrie Mah</title>
+  <meta name="description" content="Interactive projects, privacy-first AI tools, and creative community initiatives designed and built by Carrie Mah.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-graph-paper">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="site-header" role="banner">
+    <div class="container site-header__inner">
+      <a href="index.html" class="brand-lockup" aria-label="Carrie Mah — Staff Product Designer &amp; Design Manager">
+        <img src="assets/logo.png" alt="" class="brand-lockup__favicon" width="40" height="40" aria-hidden="true">
+        <span class="brand-lockup__text">
+          <span class="brand-lockup__title">Carrie Mah</span>
+          <span class="brand-lockup__subtitle">Staff Product Designer &amp; Design Manager</span>
+        </span>
+      </a>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        id="menu-toggle"
+        aria-expanded="false"
+        aria-controls="primary-nav"
+        aria-label="Toggle navigation menu"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav id="primary-nav" class="site-nav" aria-label="Primary navigation">
+        <ul class="site-nav__list">
+          <li><a href="index.html#portfolio" class="site-nav__link">Work</a></li>
+          <li><a href="portfolio.html" class="site-nav__link">Portfolio</a></li>
+          <li><a href="projects.html" class="site-nav__link is-active" aria-current="page">Projects</a></li>
+          <li><a href="about.html" class="site-nav__link">About</a></li>
+          <li><a href="contact.html" class="site-nav__link">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <!-- HERO -->
+    <section class="section section--hero bg-graph-paper" aria-labelledby="projects-hero-heading">
+      <div class="container">
+        <div class="hero-copy" style="max-width: 820px;">
+          <span class="hero-eyebrow">Sandbox &amp; AI Learnings</span>
+          <h1 id="projects-hero-heading" class="hero-h1">
+            Interactive
+            <span class="underline-accent">
+              Projects &amp; Tools
+              <svg class="underline-accent__svg" viewBox="0 0 360 18" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M3 10C95 3 265 3 357 9" stroke="#80dfe8" stroke-width="7" stroke-linecap="round"/>
+                <path d="M18 15C110 10 250 10 342 14" stroke="#80dfe8" stroke-width="4" stroke-linecap="round"/>
+              </svg>
+            </span>
+          </h1>
+          <p class="hero-subhead">Instead of tools that query an AI on your behalf, I hand you visual workflows you can run, break, and make your own. Simple design, privacy-first, zero AI slop. Stay and play around.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURED INTERACTIVE TOOL -->
+    <section class="section bg-white" aria-labelledby="featured-tool-heading">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-header__copy">
+            <h2 id="featured-tool-heading" class="section-h2">Featured Tools</h2>
+            </div>
+        </div>
+
+        <article class="case-card case-card--fortis">
+          <div class="case-card__content">
+            <div class="case-card__eyebrow">Browser-only Tool &amp; Guide</div>
+            <h3 class="card-h3">LinkedIn Credibility Analyzer &amp; Content Prioritizer</h3>
+            <blockquote class="case-card__hook">
+              <strong>Export!</strong> Pull your <code>Inferred Credibility Scores.csv</code> from LinkedIn, drop it in, and see how you're actually positioned and what to post next. Browser-only: nothing is saved or uploaded.
+            </blockquote>
+            <ul class="case-card__bullets">
+              <li><strong>Export &amp; load:</strong> A 3-step visual guide to the right archive, or try the pre-loaded Steve Aoki sample.</li>
+              <li><strong>Clean &amp; compare:</strong> Merges duplicate labels, flags stale topics, and ranks gaps against your goal.</li>
+              <li><strong>Reposition:</strong> Headline and About starter, a 30-point post rubric, and a custom AI prompt.</li>
+            </ul>
+            <ul class="pill-list" aria-label="Project tags">
+              <li class="pill">Guided UX</li>
+              <li class="pill">Career Positioning</li>
+              <li class="pill">Data Cleanup</li>
+              <li class="pill">Accessible by default</li>
+            </ul>
+            <div class="btn-group">
+              <a href="projects/project-linkedin-credibility/linkedin-credibility-decoder.html" class="btn btn--primary">Launch interactive tool</a>
+              <a href="projects/project-linkedin-credibility/linkedin-credibility-decoder.html#step-1" class="btn btn--secondary">Export your data</a>
+            </div>
+          </div>
+
+          <div class="case-card__visual">
+            <div style="background: var(--surface-white); border: var(--border-card); border-radius: var(--radius-default); box-shadow: var(--shadow-md); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2);">
+              <div style="display: flex; flex-direction: column; gap: 6px; padding-bottom: var(--space-1-5); border-bottom: 2px solid var(--border-subtle);">
+                <span class="pill pill--cyan" style="align-self: flex-start;">Export!</span>
+                <span style="font-size: var(--text-xs); font-weight: 600; color: var(--ink-primary);">1. Desktop: Settings &amp; Privacy &rarr; Data privacy &rarr; Download your data</span>
+                <span style="font-size: var(--text-xs); font-weight: 600; color: var(--ink-primary);">2. Pick <em>Download larger data archive</em></span>
+                <span style="font-size: var(--text-xs); font-weight: 600; color: var(--ink-primary);">3. Wait for Email #2, unzip, grab the CSV</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-family: var(--font-display); font-weight: 700; font-size: var(--text-sm); color: var(--brand-primary);">Steve Aoki · Credibility Snapshot</span>
+                <span class="pill pill--cyan">Tier 3 / 4</span>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: var(--space-1-5);">
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: var(--text-xs); font-weight: 600; margin-bottom: 4px;"><span>Electronic Dance Music</span><span>3.80 / 4.0</span></div>
+                  <div style="height: 10px; background: var(--bg-ice); border: 1.5px solid var(--ink-primary); border-radius: var(--radius-pill); overflow: hidden;"><div style="width: 95%; height: 100%; background: var(--brand-primary);"></div></div>
+                </div>
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: var(--text-xs); font-weight: 600; margin-bottom: 4px;"><span>Creator Economy &amp; Community</span><span>2.60 / 4.0</span></div>
+                  <div style="height: 10px; background: var(--bg-ice); border: 1.5px solid var(--ink-primary); border-radius: var(--radius-pill); overflow: hidden;"><div style="width: 65%; height: 100%; background: var(--brand-aqua);"></div></div>
+                </div>
+                <div>
+                  <div style="display: flex; justify-content: space-between; font-size: var(--text-xs); font-weight: 600; margin-bottom: 4px;"><span>Voice AI &amp; Audio Tools (Target Gap)</span><span>2.00 / 4.0</span></div>
+                  <div style="height: 10px; background: var(--bg-ice); border: 1.5px solid var(--ink-primary); border-radius: var(--radius-pill); overflow: hidden;"><div style="width: 50%; height: 100%; background: var(--brand-aqua);"></div></div>
+                </div>
+              </div>
+              <div style="padding: var(--space-1-5); background: var(--callout-bg); border-left: 4px solid var(--callout-border); font-size: var(--text-xs); color: var(--ink-primary);">
+                <strong>Stale check:</strong> NFT &amp; Web3 and Event Sponsorship were last seen in July, so they're filtered out unless you mark them active.
+              </div>
+            </div>
+            <p class="note-caption case-card__caption">Sample data: Steve Aoki. Upload your own (nothing is saved).</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- MORE INITIATIVES & EXPERIMENTS -->
+    <section class="section bg-graph-paper" aria-labelledby="more-projects-heading">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-header__copy">
+            <h2 id="more-projects-heading" class="section-h2">Community, Curriculum &amp; Enablement</h2>
+            <p class="lead-copy">I turn complex topics into learning programs, AI workflows, and analog creative spaces.</p>
+          </div>
+        </div>
+
+        <div class="cards-3col">
+          <article class="principle-card">
+            <span class="pill pill--cyan">Community &amp; Facilitation · 70+ Adults</span>
+            <h3 class="card-h3">Always Be Creative Club</h3>
+            <p>Founded a creative community running analog play and collage workshops for adults recovering from screen burnout.</p>
+            <div style="margin-top: auto; padding-top: var(--space-2);">
+              <a href="https://www.alwaysbecreative.ca/bio.html" class="btn btn--secondary btn--compact" target="_blank" rel="noopener noreferrer">
+                Join the club</a>
+            </div>
+          </article>
+
+          <article class="principle-card">
+            <span class="pill pill--cyan">Curriculum &amp; Facilitation · Bow Valley College</span>
+            <h3 class="card-h3">UX/UI Micro-Credential &amp; Pitch Labs</h3>
+            <p>Co-authored a certified UX/UI micro-credential and repeatable pitch frameworks for Indie Ignition founders.</p>
+            <div style="margin-top: auto; padding-top: var(--space-2);">
+              <!-- <a href="about.html#about" class="btn btn--secondary btn--compact">See teaching &amp; talks</a> -->
+            </div>
+          </article>
+
+          <article class="principle-card principle-card--tenet">
+            <span class="pill">In Progress · AI Enablement</span>
+            <h3 class="card-h3">Modular Claude Skills &amp; Guardrails</h3>
+            <p>Turning 85+ studio AI skills and bi-weekly team workshops into lightweight, reusable prompt workflows that help design teams adopt AI safely.</p>
+            <div style="margin-top: auto; padding-top: var(--space-2);">
+              <a href="contact.html" class="btn btn--secondary btn--compact">Request early access</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-include="footer.html"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+LINKEDIN "INFERRED CREDIBILITY SCORES" — RECOMMENDED DATA MODEL
+================================================================
+
+The tool (linkedin-credibility-decoder.html) reads BOTH the raw LinkedIn
+export and the long format below. Long format is what you want if you are
+storing this, diffing exports, or feeding it to anything else.
+
+
+WHY THE RAW EXPORT IS HARD TO ACT ON
+------------------------------------
+1. WIDE + SPARSE. Columns E..BK are snapshot dates (59 of them). Most cells
+   are blank, so every row is a different shape and nothing sorts cleanly.
+2. LABELS DRIFT. LinkedIn regenerates topic labels per export. "AI-Native
+   Workflow Design", "AI-Native UX Workflows" and "AI-Native Experience
+   Design" are one topic that was renamed three times. Because the file keys
+   on the exact string, each rename looks like a brand-new topic (and a
+   spreadsheet shows a fake "New" badge).
+3. NOTABILITY HAS NO TOPIC. Person-level signals (Honors, Public reach,
+   Thought leadership…) leave the Topic column empty, which is why they
+   appear "untitled" in most viewers.
+4. NO TARGET. A score of 1.1 is neutral until you say what you are aiming
+   for. The file cannot tell you whether to fix it or ignore it.
+
+
+RECOMMENDED FORMAT: ONE MEASUREMENT PER ROW
+-------------------------------------------
+snapshot_date, subject_type, subject_id, subject_label, signal_key, value, scale
+
+  snapshot_date   ISO date the export was captured         2026-10-15
+  subject_type    "profile" (person-level) or "topic"      topic
+  subject_id      stable slug, never changes               ai-native-workflow
+  subject_label   display label, may change freely         AI-Native Workflow Design
+  signal_key      snake_case signal name                   role_scope
+  value           the number                              4
+  scale           the range it lives on                   1-4
+
+Topic signals (1–4):
+  role_scope, tenure, content_output, education, validation
+  topic_normalized  (already 1–4, use for topics with no human signals)
+
+Profile signals (0–5, tier is 1–4):
+  tier, honors, event_speaker, media_recognition,
+  institutional_credibility, academic_contributions, public_reach,
+  thought_leadership, visibility, organizational_influence, aggregated
+
+Example:
+
+snapshot_date,subject_type,subject_id,subject_label,signal_key,value,scale
+2026-05-01,topic,ai-native-workflow,AI-Native Workflow Design,role_scope,3,1-4
+2026-07-15,topic,ai-native-workflow,AI-Native Workflow Design,role_scope,4,1-4
+2026-10-15,topic,ai-native-workflow,AI-Native UX Workflows,role_scope,4,1-4
+2026-10-15,profile,self,Me,tier,3,1-4
+2026-10-15,profile,self,Me,honors,2,0-5
+2026-10-15,profile,self,Me,public_reach,4,0-5
+
+Note that the label changed in the third row while subject_id did not.
+That single change is what stops one topic from counting as three.
+
+
+ALIAS TABLE (the part that kills the duplicates)
+------------------------------------------------
+alias, subject_id, first_seen, last_seen
+
+AI-Native Workflow Design,        ai-native-workflow, 2026-08-27, 2026-10-29
+AI-Native UX Design & Prototyping,ai-native-workflow, 2026-09-17, 2026-10-01
+AI-Native Experience Design,      ai-native-workflow, 2026-11-05, 2026-11-12
+AI-Native Workflow & Experience Design, ai-native-workflow, 2026-11-19, 2026-11-19
+AI-Native UX Workflows,           ai-native-workflow, 2026-11-26, 2026-11-26
+
+Front-End Web Development,        front-end-web, 2026-07-23, 2026-07-23
+Front-end Web Development,        front-end-web, 2026-07-22, 2026-07-22
+
+Merge rule used by the tool: same theme + weighted token overlap >= 0.5,
+where rare words (regulated, wcag, native) count for more than words every
+topic shares (design, strategy, leadership). Anything between 0.34 and 0.5
+is offered as a one-click "merge?" suggestion instead of being merged.
+
+
+DERIVED VIEW: THE ONLY TABLE A READER NEEDS
+-------------------------------------------
+Computed, not stored. One row per topic, scored against the goal.
+
+topic, theme, now, target, gap, evidence, weakest_signal, next_move, priority
+
+Front-end Web Development, Engineering & Web, 2.00, 3.5, 1.50, emerging,
+  validation, Get one third-party receipt, 1.28
+AI-Native Workflow Design, AI-Native Practice, 3.30, 3.5, 0.20, emerging,
+  tenure, Publish a before/after from 18+ months ago, 0.17
+Voice AI, AI-Native Practice, -, 3.5, full, no signal,
+  -, Publish two pieces that use the phrase and name a decision, 3.50
+
+  now       mean of the five topic signals, or topic_normalized
+  gap       max(0, target - now); "full" when there is no signal at all
+  evidence  provisional (1 snapshot) / emerging (2-4) / established (5+)
+            A rename can no longer masquerade as growth.
+  priority  gap x goal weight x evidence confidence
+            A one-snapshot topic is worth less than a proven one.
+
+
+THE FIELDS THAT MAKE IT DIGESTIBLE
+----------------------------------
+1. LONG OVER WIDE      one measurement per row; 59 date columns become a
+                       sortable time series.
+2. STABLE IDS          labels are aliases of an id. Renames merge.
+3. EVIDENCE STRENGTH   "seen once" is a tag, not a trend.
+4. GOAL BEFORE SCORE   a target level per topic, so a gap exists at all.
+5. CLUSTER ROLLUP      ~10 themes instead of 167 flat rows.
+6. LEVER PER SIGNAL    every gap points at the one move that closes it.

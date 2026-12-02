@@ -1,0 +1,2550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0d10" media="(prefers-color-scheme: dark)">
+  <title>LinkedIn Credibility Analyzer &amp; Content Prioritizer — Carrie Mah</title>
+  <meta name="description" content="Browser-only LinkedIn Inferred Credibility Scores analyzer, positioning gap mapper, and 9-5 friendly 30-point idea rubric.">
+  <script>
+    // Resolve the theme before first paint to avoid a flash of the wrong palette.
+    (function () {
+      try {
+        var stored = localStorage.getItem('cm-theme');
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = stored === 'dark' || stored === 'light'
+          ? stored
+          : (prefersDark ? 'dark' : 'light');
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="../../assets/favicon.png">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="decoder.css">
+</head>
+<body class="tool-shell">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="site-header" role="banner">
+    <div class="container site-header__inner">
+      <a href="../../index.html" class="brand-lockup" aria-label="Carrie Mah — Staff Product Designer &amp; Design Manager">
+        <img src="../../assets/logo.png" alt="" class="brand-lockup__favicon" width="40" height="40" aria-hidden="true">
+        <span class="brand-lockup__text">
+          <span class="brand-lockup__title">Carrie Mah</span>
+          <span class="brand-lockup__subtitle">Staff Product Designer &amp; Design Manager</span>
+        </span>
+      </a>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        id="menu-toggle"
+        aria-expanded="false"
+        aria-controls="primary-nav"
+        aria-label="Toggle navigation menu"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav id="primary-nav" class="site-nav" aria-label="Primary navigation">
+        <ul class="site-nav__list">
+          <li><a href="../../index.html#portfolio" class="site-nav__link">Work</a></li>
+          <li><a href="../../portfolio.html" class="site-nav__link">Portfolio</a></li>
+          <li><a href="../../projects.html" class="site-nav__link is-active" aria-current="page">Projects</a></li>
+          <li><a href="../../about.html" class="site-nav__link">About</a></li>
+          <li><a href="../../contact.html" class="site-nav__link">Contact</a></li>
+          <li>
+            <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode">
+              <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path>
+              </svg>
+              <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+              </svg>
+              <span class="theme-toggle__label" id="theme-toggle-label">Dark mode</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <noscript>
+      <div class="container" style="padding-top: var(--space-3);">
+        <div class="tool-notice">This tool runs entirely in your browser, so it needs JavaScript. You can still follow Step 01 to export your CSV and open it in any spreadsheet to read your scores.</div>
+      </div>
+    </noscript>
+
+    <!-- HERO -->
+    <section class="tool-hero" aria-labelledby="decoder-heading">
+      <div class="container">
+        <div class="hero-copy decoder-hero__copy">
+          <div class="decoder-hero__top">
+            <a href="../../projects.html" class="btn btn--secondary btn--compact">&larr; All projects</a>
+            <span class="hero-eyebrow">Browser-Only Tool &amp; Guide</span>
+          </div>
+
+          <h1 id="decoder-heading" class="hero-h1 decoder-hero__title">
+            LinkedIn Credibility Analyzer &amp; Content Prioritizer
+          </h1>
+
+          <p class="hero-subhead">Decode LinkedIn's messy <code>Inferred Credibility Scores.csv</code> in your browser. No backend, no AI slop, and nothing leaves your device. See where you actually stand, catch the tags LinkedIn got wrong, and decide what to post next.</p>
+
+          <div class="urgency-banner">
+            <strong>Pull yours while it's still complete:</strong> LinkedIn starts trimming fields from its data export in December 2026. Download your archive now, before your full credibility scores disappear from it.
+          </div>
+
+          <div class="decoder-hero__meta">
+            <span class="pill pill--cyan">100% private, runs client-side</span>
+            <span class="pill">Sample profile: Steve Aoki</span>
+            <span class="pill">9–5 friendly 30-point rubric</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="step-subnav" aria-label="Jump to tool step">
+      <div class="container">
+        <ul class="step-subnav__list">
+          <li><a href="#step-1" class="step-subnav__link">01 · Data</a></li>
+          <li><a href="#step-2" class="step-subnav__link">02 · Snapshot</a></li>
+          <li><a href="#step-3" class="step-subnav__link">03 · Goal &amp; Gaps</a></li>
+          <li><a href="#step-4" class="step-subnav__link">04 · Pillars &amp; Rubric</a></li>
+          <li><a href="#step-5" class="step-subnav__link">05 · Headline &amp; AI</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- STEP 1: EXPORT & UPLOAD -->
+    <section id="step-1" class="section" aria-labelledby="step1-heading">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-header__copy">
+            <span class="step-badge">Step 01 · Get &amp; Load Data</span>
+            <h2 id="step1-heading" class="section-h2">Download Your LinkedIn CSV</h2>
+            <p class="lead-copy">Still waiting on your zip file? Kick the tires with the pre-loaded <strong>Steve Aoki</strong> sample. He just joined LinkedIn, so his profile is a useful look at what a mid-pivot account actually scores.</p>
+          </div>
+        </div>
+
+        <div class="mockup-grid" aria-label="Visual 3-step export walkthrough">
+          <article class="mockup-card">
+            <span class="eyebrow"><span class="eyebrow-dot"></span>1. Use Desktop</span>
+            <div class="ui-window" aria-hidden="true">
+              <div class="ui-window__bar"><span class="ui-dot"></span><span class="ui-dot"></span>linkedin.com/mypreferences</div>
+              <div class="ui-crumb">Click <strong>Me</strong> &rarr; <strong>Settings &amp; Privacy</strong></div>
+              <div class="ui-crumb"><strong>Data privacy</strong> (left rail) &rarr; How LinkedIn uses your data</div>
+              <div class="ui-crumb ui-crumb--active">Click <strong>Download your data</strong> &rarr; <strong>Request archive</strong></div>
+            </div>
+            <p class="note-caption">Mobile hides the full archive option.</p>
+          </article>
+
+          <article class="mockup-card">
+            <span class="eyebrow"><span class="eyebrow-dot"></span>2. Pick Larger Archive</span>
+            <div class="ui-window" aria-hidden="true">
+              <div class="ui-window__bar"><span class="ui-dot"></span><span class="ui-dot"></span>Export options</div>
+              <div class="ui-radio ui-radio--picked">
+                <span>&#9673;</span>
+                <span>Download larger data archive</span>
+              </div>
+              <div class="ui-radio ui-radio--avoid">
+                <span>&#9675;</span>
+                <span>Want something in particular?</span>
+              </div>
+            </div>
+            <p class="note-caption">Individual checkboxes leave out credibility scores.</p>
+          </article>
+
+          <article class="mockup-card">
+            <span class="eyebrow"><span class="eyebrow-dot"></span>3. Wait for Email #2</span>
+            <div class="ui-window" aria-hidden="true">
+              <div class="ui-window__bar"><span class="ui-dot"></span><span class="ui-dot"></span>Inbox (~24 hrs)</div>
+              <div class="ui-crumb ui-crumb--muted">&#9993; Email #1: &ldquo;The first installment of your LinkedIn data archive is ready!&rdquo;</div>
+              <div class="ui-crumb ui-crumb--active">&#9993; Email #2: &ldquo;Your full LinkedIn data archive is ready!&rdquo;</div>
+            </div>
+            <p class="note-caption">Download within 72 hours, unzip it, and grab <code style="font-size: 0.65em;">Inferred Credibility Scores.csv</code>.</p>
+          </article>
+        </div>
+
+        <div class="upload-panel">
+          <div class="dropzone" id="csv-dropzone" tabindex="0" role="button" aria-label="Upload your Inferred Credibility Scores CSV" aria-describedby="dropzone-hint">
+            <strong class="dropzone__title">Drop <code style="font-size: 0.85em;">Inferred Credibility Scores.csv</code> here, or click to browse</strong>
+            <span id="dropzone-hint" class="dropzone__hint">Parsed locally in your browser. Nothing is saved or uploaded.</span>
+            <input type="file" id="csv-file-input" accept=".csv,text/csv" class="sr-only" aria-label="Choose your Inferred Credibility Scores CSV file">
+          </div>
+
+          <div class="btn-group" style="justify-content: space-between; align-items: center;">
+            <button type="button" class="btn btn--secondary btn--compact" id="toggle-paste-btn" aria-expanded="false" aria-controls="paste-drawer">Paste raw CSV text</button>
+            <div class="btn-group" style="align-items: center;">
+              <span id="dataset-status" class="pill pill--cyan" role="status" aria-live="polite">Loaded: Steve Aoki sample (Nov 2026)</span>
+              <button type="button" class="btn btn--secondary btn--compact" id="load-sample-btn">Reload the Steve Aoki sample</button>
+            </div>
+          </div>
+          <p id="dataset-action-note" class="muted-copy" hidden style="margin: 0;"></p>
+
+          <div id="paste-drawer" hidden style="display: flex; flex-direction: column; gap: var(--space-1-5);">
+            <label for="raw-csv-textarea" class="form-label">Paste the contents of <code>Inferred Credibility Scores.csv</code></label>
+            <textarea id="raw-csv-textarea" class="form-textarea" placeholder="ScoreType,Topic,Category,Range,2026-10-15,..." spellcheck="false"></textarea>
+            <div>
+              <button type="button" class="btn btn--primary btn--compact" id="parse-pasted-btn">Parse pasted CSV</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: GOAL-DRIVEN CREDIBILITY DASHBOARD -->
+    <section id="step-2" class="section" aria-labelledby="step2-heading">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-header__copy">
+            <span class="step-badge">Step 02 · Current Signals</span>
+            <h2 id="step2-heading" class="section-h2">Your Credibility Snapshot</h2>
+            <p class="lead-copy">The same file, cleaned up: duplicate topic names merged, person-level Notability separated out, and every score compared to your goal.</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <div class="bento-dashboard" style="margin-top: var(--space-3);">
+          <article class="dash-card" aria-labelledby="cluster-card-heading">
+            <div>
+              <h3 id="cluster-card-heading" class="card-h3">Where Your Credibility Sits</h3>
+              <p class="muted-copy">Your niche topics grouped into themes. The tick mark shows your target level.</p>
+            </div>
+            <div class="cluster-list" id="cluster-list"></div>
+          </article>
+
+          <article class="dash-card" aria-labelledby="notability-card-heading">
+            <div>
+              <h3 id="notability-card-heading" class="card-h3">Notability Levers</h3>
+              <p class="muted-copy">10 person-level dimensions (0–5) including off-platform evidence like press, speaking, and awards — rolling up to your 1–4 Notability Tier. Sorted strongest first.</p>
+            </div>
+
+            <div class="tier-banner">
+              <div>
+                <div class="tier-banner__label">Notability Tier</div>
+                <div id="tier-delta-text" class="tier-banner__delta">Up from Tier 3</div>
+              </div>
+              <div class="tier-banner__score" id="notability-tier-value">4 / 4</div>
+            </div>
+
+            <div class="metric-list" id="notability-list"></div>
+          </article>
+        </div>
+
+        <article id="share-card" class="dash-card" aria-labelledby="share-heading" style="margin-top: var(--space-3);">
+          <div>
+            <h3 id="share-heading" class="card-h3">Export &amp; Share to LinkedIn</h3>
+            <p class="muted-copy">Preview your snapshot card and post copy below. Download the PNG, tweak the message if you like, and open LinkedIn to attach it.</p>
+          </div>
+          <div class="bento-dashboard">
+            <div>
+              <canvas id="share-preview-canvas" width="1200" height="1200" aria-label="Preview of your downloadable LinkedIn Credibility Snapshot image" style="width: 100%; height: auto; display: block; border-radius: var(--tool-radius-md); border: 1px solid var(--tool-border);"></canvas>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: var(--space-2);">
+              <label for="share-post-preview" class="form-label" style="margin: 0;">LinkedIn Post Preview (editable)</label>
+              <textarea id="share-post-preview" class="form-textarea" style="min-height: 240px;"></textarea>
+              <div class="btn-group">
+                <button type="button" class="btn btn--primary btn--compact" id="export-linkedin-btn">Download Snapshot PNG</button>
+                <button type="button" class="btn btn--secondary btn--compact" id="copy-share-post-btn">Copy post text</button>
+                <a href="https://www.linkedin.com/feed/?shareActive=true&utm_source=carriemdesigns" target="_blank" rel="noopener noreferrer" class="btn btn--secondary btn--compact" id="open-linkedin-post-btn">Open LinkedIn Post <span aria-hidden="true">&nearr;</span></a>
+              </div>
+              <p id="export-status" class="muted-copy" role="status" aria-live="polite" style="margin: 0; font-size: var(--text-xs);">Tip: after opening LinkedIn, attach the downloaded PNG and re-type all <code>@tags</code> (like <code>@LinkedIn</code>, <code>@Carrie Mah</code> and <code>@Carrie M Designs</code>) to trigger the live tags.</p>
+            </div>
+          </div>
+        </article>
+
+        <article id="dup-card" class="dash-card" aria-labelledby="dup-heading" style="margin-top: var(--space-3);">
+          <div>
+            <h3 id="dup-heading" class="card-h3">Duplicate Label Check</h3>
+            <p class="muted-copy">LinkedIn sometimes renames the same topic across exports, which splits your score in two. Confirm any lookalikes below, or keep them separate.</p>
+          </div>
+          <div class="dup-list" id="dup-report"></div>
+        </article>
+
+        <details id="stale-topics-disclosure" class="disclosure" style="margin-top: var(--space-3); display: none;">
+          <summary id="stale-topics-summary" class="disclosure__summary">Filtered out of Step 3: stale topics</summary>
+          <article class="dash-card" aria-labelledby="stale-topics-heading" style="margin-top: var(--space-2);">
+            <div>
+              <h3 id="stale-topics-heading" class="card-h3">Stale / Legacy Topics (Filtered From Step 3)</h3>
+              <p class="muted-copy">These topics have not appeared in your most recent 3 exports, so Step 3 hides them by default unless you click “Show all topics.” Treat them as legacy signals unless you are intentionally reviving them.</p>
+            </div>
+            <div class="dup-list" id="stale-topics-report"></div>
+          </article>
+        </details>
+
+        <details id="under-hood-disclosure" class="disclosure" style="margin-top: var(--space-3);">
+          <summary id="under-hood-summary" class="disclosure__summary">Under the hood: How this reads your file</summary>
+          <article class="dash-card" aria-labelledby="model-heading" style="margin-top: var(--space-2);">
+            <div>
+              <h3 id="model-heading" class="card-h3">How This Reads Your File</h3>
+              <p class="muted-copy">The raw CSV has dozens of date columns and lots of blank cells. This tool cleans it up before showing you anything.</p>
+            </div>
+            <ul class="model-note">
+              <li><strong>Timeline cleanup</strong>Turns sparse date columns into one clean score history per topic.</li>
+              <li><strong>Merged renames</strong>When LinkedIn renames a topic between exports, it stays one topic instead of faking a “New” badge.</li>
+              <li><strong>Seen once vs. consistent</strong>A topic seen in 1 snapshot is a one-off, not a trend. 5+ snapshots means it's consistent.</li>
+              <li><strong>Three LinkedIn scales</strong>Broad Categories are scored 1–4; Niche Expertise is scored 5–20 across five dimensions (averaged to 1–4 here so you can compare against your goal); Notability is a 1–4 tier from ten 0–5 signals.</li>
+              <li><strong>Goal before score</strong>A 1.1 in Competitive Curling only matters if curling is your goal. Targets make gaps real.</li>
+            </ul>
+          </article>
+        </details>
+      </div>
+    </section>
+
+    <!-- STEP 3: GOAL COMPARISON & AI POSITIONING PROMPT -->
+    <section id="step-3" class="section" aria-labelledby="step3-heading">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-header__copy">
+            <span class="step-badge">Step 03 · Positioning Gap</span>
+            <h2 id="step3-heading" class="section-h2">Set The Goal, Then Read The Gap</h2>
+            <p class="lead-copy">A score means nothing without a target. Tell the tool where you want to take your profile — we are using Steve Aoki's AI pivot as the example — and it turns the numbers into a ranked gap list.</p>
+          </div>
+        </div>
+
+        <div class="dash-card">
+          <div>
+            <h3 class="card-h3" style="margin: 0;">Your Positioning Goal</h3>
+            <p class="muted-copy">Answer these to rank your gaps in “What To Fix Next” below—and to power your Step 4 pillars and Step 5 Headline/About &amp; AI prompt.</p>
+          </div>
+          <div class="form-field">
+            <label for="target-role-input" class="form-label">1. Where do you want to take your profile?</label>
+            <textarea id="target-role-input" class="form-textarea step3-textarea">Chief Beats Officer at an AI company (bridging music, creator culture, and voice AI tools)</textarea>
+          </div>
+
+          <div class="form-field">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); flex-wrap: wrap;">
+              <label for="target-topics-input" class="form-label" style="margin: 0;">2. Target expertise categories (3–5 topics)</label>
+              <button type="button" class="btn btn--secondary btn--compact" id="recommend-topics-btn">Recommend target expertise</button>
+            </div>
+            <textarea id="target-topics-input" class="form-textarea step3-textarea">Artificial Intelligence, Voice AI, Music Tech, Creator Economy, Creative Leadership</textarea>
+          </div>
+
+          <div class="form-field">
+            <span class="form-label">3. Primary focus</span>
+            <div class="radio-stack" role="radiogroup" aria-label="Primary strategic focus">
+              <label class="radio-option">
+                <input type="radio" name="primary-focus" data-focus="pivot" value="Pivot domain &amp; reposition legacy topics" checked>
+                <span>Pivot domain &amp; reposition legacy topics</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="primary-focus" data-focus="elevate" value="Increase overall industry notability tier">
+                <span>Increase overall industry notability tier</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="primary-focus" data-focus="deepen" value="Align content with existing top expertise">
+                <span>Align content with existing top expertise</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <article class="dash-card" style="margin-top: var(--space-3);" aria-labelledby="actions-heading">
+          <div class="section-header" style="margin: 0;">
+            <div class="section-header__copy">
+              <h3 id="actions-heading" class="card-h3" style="margin: 0;">What To Fix Next</h3>
+              <p class="muted-copy">Your top 10 highest-impact moves, ranked by gap and goal fit. Click “Show all topics” to include broad categories and older topics.</p>
+            </div>
+            <div class="control-bar">
+              <div class="segmented-control" role="group" aria-label="Sort topics">
+                <span class="segmented-control__label">Sort:</span>
+                <button type="button" class="segmented-control__btn" id="sort-priority-btn" aria-pressed="true">Next action</button>
+                <button type="button" class="segmented-control__btn" id="sort-score-btn" aria-pressed="false">Highest score</button>
+              </div>
+              <button type="button" class="filter-toggle" id="show-all-btn" aria-pressed="false">Show all topics</button>
+            </div>
+          </div>
+          <div class="action-list" id="action-list" role="list"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- STEP 4: CONTENT PILLARS & 6-DIMENSION IDEA PRIORITIZER -->
+    <section id="step-4" class="section" aria-labelledby="step4-heading">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-header__copy">
+            <span class="step-badge">Step 04 · Content Pillars &amp; Idea Rubric</span>
+            <h2 id="step4-heading" class="section-h2">Prioritize What to Post</h2>
+            <p class="lead-copy">Built directly from your Step 3 goal, strongest anchors, and top gaps. Use these three pillars to decide what to write, then score any draft idea against the 30-point rubric below.</p>
+          </div>
+        </div>
+
+        <div class="pillars-grid" id="pillars-container" aria-label="Suggested content pillars"></div>
+
+        <div class="strategy-grid">
+          <div class="dash-card">
+            <h3 class="card-h3" style="margin: 0;">30-Point Idea Rubric</h3>
+
+            <div class="form-field">
+              <label for="raw-idea-input" class="form-label">Raw post idea or draft hook</label>
+              <textarea id="raw-idea-input" class="form-textarea" style="min-height: 92px;">What I'm actually doing as Chief Beats Officer at Wispr Flow—and how I'm teaching artists and builders to use voice AI to ship faster without losing their creative voice.</textarea>
+            </div>
+
+            <p class="muted-copy">Rate each dimension from 1–5 for a quick gut-check, or skip straight to the AI prompt.</p>
+
+            <div class="scorecard-list" id="scorecard-dimensions"></div>
+
+            <div class="verdict-box" id="verdict-display" role="status" aria-live="polite">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); flex-wrap: wrap;">
+                <span class="verdict-box__score" id="verdict-score">27 / 30 — SHIP NOW</span>
+                <span class="pill pill--cyan" id="verdict-badge">Cornerstone Signal</span>
+              </div>
+              <p id="verdict-guidance" style="margin: 0; font-size: var(--text-sm);">High proof, a unique intersection, and strong 9–5 sustainability. Ship this next.</p>
+            </div>
+          </div>
+
+          <div class="dash-card">
+            <h3 class="card-h3" style="margin: 0;">AI Editorial Evaluator Prompt</h3>
+            <p class="muted-copy">Includes the full 6-dimension rubric, your pillars, and a structured critique template.</p>
+
+            <label for="evaluator-prompt-output" class="sr-only">Generated AI Editorial Evaluator Prompt</label>
+            <textarea id="evaluator-prompt-output" class="form-textarea prompt-output" style="min-height: 440px;" readonly></textarea>
+
+            <div>
+              <button type="button" class="btn btn--primary btn--compact" id="copy-evaluator-btn">Copy evaluator prompt</button>
+            </div>
+            <span class="sr-only" role="status" aria-live="polite" id="copy-status"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 5: PROFILE REWRITE (HEADLINE, ABOUT & AI POSITIONING PROMPT) -->
+    <section id="step-5" class="section" aria-labelledby="step5-heading">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-header__copy">
+            <span class="step-badge">Step 05 · Headline, About &amp; AI Prompt</span>
+            <h2 id="step5-heading" class="section-h2">Update Your Headline &amp; About</h2>
+            <p class="lead-copy">Turn your Step 3 goal and strongest anchors into a clear LinkedIn Headline and About starter—or copy the full diagnostic prompt into Claude, ChatGPT, or Gemini for a voice-matched rewrite and 30-day post plan.</p>
+          </div>
+        </div>
+
+        <div class="strategy-grid">
+          <div class="dash-card">
+            <div>
+              <h3 class="card-h3" style="margin: 0;">Headline &amp; About Starter</h3>
+              <p class="muted-copy">Built from your Step 3 goal, top established anchors, and target topics. Edit directly below or use it as a starting point with the AI prompt.</p>
+            </div>
+
+            <div class="form-field">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2);">
+                <label for="headline-draft-input" class="form-label" style="margin: 0;">Headline draft</label>
+                <span id="headline-char-count" class="muted-copy" style="font-size: var(--text-xs); margin: 0;">0 / 220 chars</span>
+              </div>
+              <textarea id="headline-draft-input" class="form-textarea step3-textarea" style="min-height: 76px;"></textarea>
+            </div>
+
+            <div class="form-field">
+              <label for="about-draft-input" class="form-label">About section starter</label>
+              <textarea id="about-draft-input" class="form-textarea prompt-output" style="min-height: 280px;"></textarea>
+            </div>
+
+            <div class="btn-group">
+              <button type="button" class="btn btn--primary btn--compact" id="copy-headline-btn">Copy Headline</button>
+              <button type="button" class="btn btn--secondary btn--compact" id="copy-about-btn">Copy About</button>
+            </div>
+          </div>
+
+          <div class="dash-card">
+            <h3 class="card-h3" style="margin: 0;">Optional: Custom AI Positioning Prompt</h3>
+            <p class="muted-copy">Copy this prompt into Claude, ChatGPT, or Gemini for full Headline/About rewrites, theme audits, or a 30-day post plan—and attach your <code>Inferred Credibility Scores.csv</code> for a full-file audit.</p>
+
+            <label for="positioning-prompt-output" class="sr-only">Generated AI Positioning Prompt</label>
+            <textarea id="positioning-prompt-output" class="form-textarea prompt-output" style="min-height: 360px;" readonly></textarea>
+
+            <div>
+              <button type="button" class="btn btn--primary btn--compact" id="copy-positioning-btn">Copy positioning prompt</button>
+            </div>
+
+            <div class="btn-group">
+              <a href="https://claude.ai/new?utm_source=carriemdesigns" class="btn btn--secondary btn--compact" target="_blank" rel="noopener noreferrer">Open Claude <span aria-hidden="true">&nearr;</span><span class="sr-only"> (opens in a new tab)</span></a>
+              <a href="https://chatgpt.com/?utm_source=carriemdesigns" class="btn btn--secondary btn--compact" target="_blank" rel="noopener noreferrer">Open ChatGPT <span aria-hidden="true">&nearr;</span><span class="sr-only"> (opens in a new tab)</span></a>
+              <a href="https://gemini.google.com/?utm_source=carriemdesigns" class="btn btn--secondary btn--compact" target="_blank" rel="noopener noreferrer">Open Gemini <span aria-hidden="true">&nearr;</span><span class="sr-only"> (opens in a new tab)</span></a>
+            </div>
+          </div>
+        </div>
+
+        <aside class="references-card" aria-labelledby="references-heading">
+          <span class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Sources &amp; Further Reading</span>
+          <h3 id="references-heading" class="card-h3" style="margin: 0;">Frameworks That Inspired This Tool</h3>
+          <ul class="references-list">
+            <li>
+              <strong><a href="https://www.linkedin.com/posts/becca-chambers-personal-branding_did-you-know-linkedin-has-credibility-scores-ugcPost-7531550025986867200-lPjB/?utm_source=carriemdesigns" target="_blank" rel="noopener noreferrer">Becca Chambers — LinkedIn Credibility &amp; Notability Breakdown</a></strong>: how the CSV splits into Broad Categories (1–4), Niche Expertise (5–20 across 5 dimensions), and Notability Tier (1–4 across 10 dimensions, including off-platform evidence).
+            </li>
+            <li>
+              <strong><a href="https://maven.com/varunnegandhi/publish21cohort?utm_source=carriemdesigns" target="_blank" rel="noopener noreferrer">Publish21 — LinkedIn Authority Building For 9-5 Leaders</a></strong> (Varun Negandhi &amp; Supreet Kaur): how to ship consistent posts around a full-time role.
+            </li>
+            <li>
+              <strong><a href="https://www.linkedin.com/help/linkedin/answer/a1339364/?trk=psettings-data-export&amp;utm_source=carriemdesigns" target="_blank" rel="noopener noreferrer">LinkedIn Help — Downloading Your Account Data</a></strong>: official guide to requesting the larger data archive and locating your export files.
+            </li>
+            <li>
+              <strong>Community research on <code>Inferred Credibility Scores.csv</code>:</strong> the two-email archive export, the December 2026 field reductions, and how to sanity-check outliers.
+            </li>
+            <li>
+              <strong>Original tooling &amp; 30-point idea rubric:</strong> built by Carrie Mah and Gemini 4 alongside a local LLM.
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div data-include="../../footer.html"></div>
+
+  <script src="../../script.js"></script>
+  <script>
+    (function () {
+      /* ------------------------------------------------------------------
+         Theme toggle (system default, with a remembered override)
+         ------------------------------------------------------------------ */
+      const root = document.documentElement;
+      const themeToggle = document.getElementById('theme-toggle');
+      const themeToggleLabel = document.getElementById('theme-toggle-label');
+      const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function readStoredTheme() {
+        try { return localStorage.getItem('cm-theme'); } catch (e) { return null; }
+      }
+
+      function syncThemeToggle() {
+        const isDark = root.dataset.theme === 'dark';
+        themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        themeToggleLabel.textContent = isDark ? 'Light mode' : 'Dark mode';
+      }
+
+      themeToggle.addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem('cm-theme', next); } catch (e) { /* storage can be blocked */ }
+        syncThemeToggle();
+      });
+
+      systemDark.addEventListener('change', (event) => {
+        if (readStoredTheme()) return;
+        root.dataset.theme = event.matches ? 'dark' : 'light';
+        syncThemeToggle();
+      });
+
+      if (root.dataset.theme !== 'dark' && root.dataset.theme !== 'light') {
+        root.dataset.theme = systemDark.matches ? 'dark' : 'light';
+      }
+      syncThemeToggle();
+
+      /* ------------------------------------------------------------------
+         Model
+         The LinkedIn export is a sparse date matrix. We reshape it to one
+         record per measurement, resolve label drift into canonical topics,
+         then score each topic against the goal.
+         ------------------------------------------------------------------ */
+
+      const SAMPLE_CSV = `ScoreType,Topic,Category,Range,2026-11-26,2026-11-19,2026-10-15,2026-09-01,2026-07-15,2026-05-01
+Notability,,Discrete notability tier,1-4 (integer),3,3,3,,2,2
+Notability,,Aggregated notability score,0-5 (continuous),3.40,3.35,3.10,,2.90,2.65
+Notability,,Honors,0-5 (integer),4,4,4,,4,3
+Notability,,Event speaker,0-5 (integer),5,5,5,,4,4
+Notability,,Media recognition,0-5 (integer),4,4,4,,4,3
+Notability,,Institutional credibility,0-5 (integer),3,3,3,,3,3
+Notability,,Public reach,0-5 (integer),5,5,5,,4,4
+Notability,,Thought leadership,0-5 (integer),3,2,1,,1,1
+Notability,,Notability,0-5 (integer),4,4,4,,3,3
+Notability,,Visibility,0-5 (integer),4,4,4,,3,3
+Notability,,Organizational influence,0-5 (integer),3,3,3,,3,3
+Notability,,Academic contributions,0-5 (integer),2,2,2,,2,2
+Knowledge,Electronic Dance Music,Role and scope,1-4 (integer),4,4,4,,4,4
+Knowledge,Electronic Dance Music,Tenure and experience,1-4 (integer),4,4,4,,4,4
+Knowledge,Electronic Dance Music,Content and output,1-4 (integer),4,4,4,,4,4
+Knowledge,Electronic Dance Music,Education and credentials,1-4 (integer),3,3,3,,3,3
+Knowledge,Electronic Dance Music,Validation and influence,1-4 (integer),4,4,4,,4,4
+Knowledge,Music Production,Role and scope,1-4 (integer),4,4,4,,4,4
+Knowledge,Music Production,Tenure and experience,1-4 (integer),4,4,4,,4,4
+Knowledge,Music Production,Content and output,1-4 (integer),4,4,4,,4,3
+Knowledge,Music Production,Education and credentials,1-4 (integer),3,3,3,,3,3
+Knowledge,Music Production,Validation and influence,1-4 (integer),4,4,4,,4,4
+Knowledge,Electronic Music Production,Role and scope,1-4 (integer),4,4,,,,
+Knowledge,Electronic Music Production,Tenure and experience,1-4 (integer),4,4,,,,
+Knowledge,Electronic Music Production,Content and output,1-4 (integer),4,4,,,,
+Knowledge,Electronic Music Production,Education and credentials,1-4 (integer),3,3,,,,
+Knowledge,Electronic Music Production,Validation and influence,1-4 (integer),4,4,,,,
+Knowledge,Live Touring & Events,Role and scope,1-4 (integer),4,4,4,,4,4
+Knowledge,Live Touring & Events,Tenure and experience,1-4 (integer),4,4,4,,4,4
+Knowledge,Live Touring & Events,Content and output,1-4 (integer),4,4,4,,3,3
+Knowledge,Live Touring & Events,Education and credentials,1-4 (integer),3,3,3,,3,3
+Knowledge,Live Touring & Events,Validation and influence,1-4 (integer),4,4,4,,4,4
+Knowledge,Record Labels & A&R,Role and scope,1-4 (integer),4,4,4,,4,3
+Knowledge,Record Labels & A&R,Tenure and experience,1-4 (integer),4,4,4,,4,4
+Knowledge,Record Labels & A&R,Content and output,1-4 (integer),3,3,3,,3,3
+Knowledge,Record Labels & A&R,Education and credentials,1-4 (integer),3,3,3,,3,3
+Knowledge,Record Labels & A&R,Validation and influence,1-4 (integer),4,4,4,,3,3
+Knowledge,Entrepreneurship & Brand Building,Role and scope,1-4 (integer),4,4,4,,3,3
+Knowledge,Entrepreneurship & Brand Building,Tenure and experience,1-4 (integer),4,4,4,,4,3
+Knowledge,Entrepreneurship & Brand Building,Content and output,1-4 (integer),3,3,3,,3,3
+Knowledge,Entrepreneurship & Brand Building,Education and credentials,1-4 (integer),3,3,3,,3,3
+Knowledge,Entrepreneurship & Brand Building,Validation and influence,1-4 (integer),3,3,3,,3,3
+Knowledge,Creator Economy & Community,Role and scope,1-4 (integer),3,3,3,,2,2
+Knowledge,Creator Economy & Community,Tenure and experience,1-4 (integer),3,3,3,,2,2
+Knowledge,Creator Economy & Community,Content and output,1-4 (integer),3,3,3,,2,2
+Knowledge,Creator Economy & Community,Education and credentials,1-4 (integer),2,2,2,,2,2
+Knowledge,Creator Economy & Community,Validation and influence,1-4 (integer),2,2,2,,2,1
+Knowledge,AI & Voice Technology,Role and scope,1-4 (integer),2,,,,,
+Knowledge,AI & Voice Technology,Tenure and experience,1-4 (integer),1,,,,,
+Knowledge,AI & Voice Technology,Content and output,1-4 (integer),2,,,,,
+Knowledge,AI & Voice Technology,Education and credentials,1-4 (integer),1,,,,,
+Knowledge,AI & Voice Technology,Validation and influence,1-4 (integer),2,,,,,
+Knowledge,Voice AI & Audio Tools,Role and scope,1-4 (integer),2,,,,,
+Knowledge,Voice AI & Audio Tools,Tenure and experience,1-4 (integer),2,,,,,
+Knowledge,Voice AI & Audio Tools,Content and output,1-4 (integer),2,,,,,
+Knowledge,Voice AI & Audio Tools,Education and credentials,1-4 (integer),2,,,,,
+Knowledge,Voice AI & Audio Tools,Validation and influence,1-4 (integer),2,,,,,
+Knowledge,NFT & Web3 Collectibles,Role and scope,1-4 (integer),,,,,3,3
+Knowledge,NFT & Web3 Collectibles,Tenure and experience,1-4 (integer),,,,,3,3
+Knowledge,NFT & Web3 Collectibles,Content and output,1-4 (integer),,,,,3,3
+Knowledge,NFT & Web3 Collectibles,Education and credentials,1-4 (integer),,,,,2,2
+Knowledge,NFT & Web3 Collectibles,Validation and influence,1-4 (integer),,,,,3,3
+Knowledge,Event Sponsorship & Partnerships,Role and scope,1-4 (integer),,,,,3,3
+Knowledge,Event Sponsorship & Partnerships,Tenure and experience,1-4 (integer),,,,,3,3
+Knowledge,Event Sponsorship & Partnerships,Content and output,1-4 (integer),,,,,2,2
+Knowledge,Event Sponsorship & Partnerships,Education and credentials,1-4 (integer),,,,,2,2
+Knowledge,Event Sponsorship & Partnerships,Validation and influence,1-4 (integer),,,,,3,3
+Knowledge,Electronic Dance Music,Topic normalized score,1-4 (continuous, 2 decimals),3.96,3.95,3.95,,3.92,3.90
+Knowledge,Music Production,Topic normalized score,1-4 (continuous, 2 decimals),3.90,3.88,3.88,,3.85,3.80
+Knowledge,Live Touring & Events,Topic normalized score,1-4 (continuous, 2 decimals),3.82,3.80,3.80,,3.75,3.70
+Knowledge,Record Labels & A&R,Topic normalized score,1-4 (continuous, 2 decimals),3.74,3.72,3.72,,3.60,3.55
+Knowledge,Entrepreneurship,Topic normalized score,1-4 (continuous, 2 decimals),3.50,3.48,3.45,,3.20,3.05
+Knowledge,Creator Economy,Topic normalized score,1-4 (continuous, 2 decimals),2.75,2.70,2.60,,2.10,1.80
+Knowledge,Audio & Voice AI,Topic normalized score,1-4 (continuous, 2 decimals),2.20,2.10,,,,,
+Knowledge,Thought Leadership,Topic normalized score,1-4 (continuous, 2 decimals),2.55,2.10,1.40,,1.20,
+Knowledge,Sociology,Topic normalized score,1-4 (continuous, 2 decimals),1.85,1.85,1.85,,1.85,1.85
+Knowledge,Food Service & Hospitality,Topic normalized score,1-4 (continuous, 2 decimals),1.40,1.40,1.40,,1.40,1.40
+Knowledge,Corporate Accounting,Topic normalized score,1-4 (continuous, 2 decimals),1.18,1.18,1.18,,1.18,1.18
+Knowledge,Competitive Curling,Topic normalized score,1-4 (continuous, 2 decimals),1.09,1.09,1.09,,,1.09`;
+
+      const DIMENSIONS = [
+        { id: 'proof', name: '1. Lived-In Proof', hint: 'Anchored in real shipped work or metrics vs. generic commentary.', defaultScore: 5 },
+        { id: 'intersection', name: '2. Unfair Advantage', hint: 'Connects two or more distinct strengths into your signature angle.', defaultScore: 5 },
+        { id: 'signal', name: '3. Audience Fit', hint: 'Shows the exact judgment decision-makers hire or book you for.', defaultScore: 5 },
+        { id: 'energy', name: '4. 9–5 Anti-Burnout Filter', hint: 'Generates genuine excitement and ships cleanly around a day job.', defaultScore: 4 },
+        { id: 'utility', name: '5. Reader Utility', hint: 'Delivers a repeatable lens, framework, or grounded takeaway.', defaultScore: 4 },
+        { id: 'multiplication', name: '6. Series Leverage', hint: 'Can expand into a recurring series, workshop, or case study.', defaultScore: 4 }
+      ];
+
+      /* The five signals LinkedIn scores per profile topic. Their mean is the
+         topic's credibility score on the same 1–4 scale as "Topic normalized
+         score", so both topic families are finally comparable. */
+      const CRED_SIGNALS = ['role_scope', 'tenure', 'content_output', 'education', 'validation'];
+
+      const SIGNAL_LABELS = {
+        role_scope: 'Role & scope',
+        tenure: 'Tenure & experience',
+        content_output: 'Content & output',
+        education: 'Education & credentials',
+        validation: 'Validation & influence',
+        topic_normalized: 'Topic score (normalized)',
+        topic_score: 'Topic score (raw)',
+        tier: 'Notability tier',
+        aggregated: 'Aggregated notability score',
+        honors: 'Honors',
+        event_speaker: 'Event speaker',
+        media_recognition: 'Media recognition',
+        institutional_credibility: 'Institutional credibility',
+        academic_contributions: 'Academic contributions',
+        notability: 'Notability',
+        organizational_influence: 'Organizational influence',
+        public_reach: 'Public reach',
+        thought_leadership: 'Thought leadership',
+        visibility: 'Visibility'
+      };
+
+      const SIGNAL_HINTS = {
+        role_scope: 'job titles & scope in Experience',
+        tenure: 'years of Experience dates',
+        content_output: 'posts & receipts you publish',
+        education: 'degrees, certs & Skills on profile',
+        validation: 'mentions, engagement & external proof'
+      };
+
+      /* One lever per signal: the smallest real-world move that shifts it,
+         tailored to the topic label. */
+      const TOPIC_LEVERS = {
+        role_scope: (t) => `In one post on ${t.label}, name the scope you owned (team size, budget, or product surface).`,
+        tenure: (t) => `Share a before → after case study in ${t.label} from work you shipped 18+ months ago.`,
+        content_output: (t) => `Publish a 1-screenshot teardown on ${t.label}: the tradeoff, your decision, and what moved.`,
+        education: (t) => `Write a short breakdown of the framework or method you actually use in ${t.label}—and why.`,
+        validation: (t) => `Get one external receipt for ${t.label}: a guest workshop, podcast quote, or co-authored post.`
+      };
+
+      const PROFILE_LEVERS = {
+        tier: 'Stack two third-party receipts this quarter — that is what moves a tier.',
+        aggregated: 'Notability is a blend. Fix the weakest criterion instead of posting more.',
+        honors: 'Submit one award entry you have been sitting on.',
+        event_speaker: 'Pitch two meetups or one conference CFP with a specific talk title.',
+        media_recognition: 'Offer a journalist a data-backed quote in your niche.',
+        institutional_credibility: 'Anchor your bio to the institution people already trust, once, plainly.',
+        academic_contributions: 'Turn one project into a short write-up with a citable claim.',
+        notability: 'Notability follows third-party proof, not volume.',
+        organizational_influence: 'Show one decision you changed, with the before and after.',
+        public_reach: 'Write one post designed to be shared by someone with a bigger audience.',
+        thought_leadership: 'Take a defensible position and name the tradeoff you accept.',
+        visibility: 'Show up in three places your buyers already read this month.'
+      };
+
+      /* Ordered most-specific-first. First match wins. */
+      const CLUSTER_RULES = [
+        { id: 'ai', label: 'AI-Native Practice', test: /ai native|\bai\b|artificial intelligence|machine learning|\bllm|prompt|agentic|automation|voice ai/ },
+        { id: 'music', label: 'Music & Live Events', test: /music|\bedm\b|dance|touring|record label|a r|\bdj\b|concert|festival|audio/ },
+        { id: 'regulated', label: 'Regulated & Compliance', test: /regulat|complian|fintech|age assurance|health|medical|pharma|govtech|digital government|legal|tax|privacy/ },
+        { id: 'b2b', label: 'B2B & Platform', test: /\bb2b\b|\bsaas\b|enterprise|platform|developer|\bapi\b/ },
+        { id: 'systems', label: 'Systems & Service Design', test: /service design|systems thinking|design system|end to end|journey|ecosystem/ },
+        { id: 'craft', label: 'Research, A11y & Craft', test: /research|\bhci\b|accessib|wcag|neuro|inclusive|visualization|prototyp|interaction|usability/ },
+        { id: 'engineering', label: 'Engineering & Web', test: /front end|frontend|web development|software|engineering|programming/ },
+        { id: 'leadership', label: 'Design Leadership & Ops', test: /leadership|leader|mentor|team management|designops|design operations|manager|hiring/ },
+        { id: 'teaching', label: 'Facilitation & Teaching', test: /facilitat|workshop|design thinking|teaching|pedagogy|training|storytelling/ },
+        { id: 'strategy', label: 'Product & UX Strategy', test: /strategy|roadmap|growth|positioning|discovery/ },
+        { id: 'product', label: 'Product & UX Craft', test: /product design|user experience|\bux\b|\bui\b|experience design/ },
+        { id: 'creative', label: 'Creator, Brand & Business', test: /creative|brand|marketing|campaign|media|content strategy|creator|community|entrepreneur|nft|web3|sponsor|partnership/ },
+        { id: 'other', label: 'Background Knowledge', test: null }
+      ];
+
+      /* Goal topics rarely match a label verbatim. These bridges let
+         "Artificial Intelligence" resolve to an AI-Native topic. */
+      const TARGET_ALIASES = {
+        'artificial intelligence': ['ai'],
+        'machine learning': ['ai'],
+        'generative ai': ['ai'],
+        'voice ai': ['voice'],
+        'user experience': ['ux'],
+        'ux design': ['ux'],
+        'product design': ['product', 'ux'],
+        'customer experience': ['cx'],
+        'product management': ['product'],
+        'design systems': ['system'],
+        'accessibility': ['accessib'],
+        'a11y': ['accessib'],
+        'creative leadership': ['leadership'],
+        'design leadership': ['leadership'],
+        'workshop facilitation': ['facilitat'],
+        'facilitation': ['workshop'],
+        'community building': ['community'],
+        'creator economy': ['creator'],
+        'speaking': ['workshop', 'storytelling'],
+        'speaker': ['workshop', 'storytelling'],
+        'storytelling': ['storytelling']
+      };
+
+      const state = {
+        records: [],
+        model: null,
+        view: null,
+        manualMerges: new Map(),
+        manualMergeHistory: [],
+        ignoredPairs: new Set(),
+        unStaled: new Set(),
+        swappedPairs: new Set(),
+        dupExpanded: false,
+        staleExpanded: false,
+        sort: 'priority',
+        showAll: false
+      };
+
+      const goal = { role: '', topics: [], focus: 'pivot', level: 3.5 };
+
+      let dimensionScores = {};
+      DIMENSIONS.forEach(d => { dimensionScores[d.id] = d.defaultScore; });
+
+      /* ---------------------------- helpers ---------------------------- */
+
+      function esc(value) {
+        return String(value == null ? '' : value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function round2(n) { return Math.round(n * 100) / 100; }
+
+      function mean(list) { return list.reduce((a, b) => a + b, 0) / list.length; }
+
+      function medianOf(list) {
+        const sorted = [...list].sort((a, b) => a - b);
+        const mid = Math.floor(sorted.length / 2);
+        return sorted.length % 2 ? sorted[mid] : mean([sorted[mid - 1], sorted[mid]]);
+      }
+
+      function stem(word) {
+        if (word.length > 5 && /ies$/.test(word)) return word.slice(0, -3) + 'y';
+        if (word.length > 5 && /(ing|tion)$/.test(word)) return word.replace(/(ing|tion)$/, '');
+        if (word.length > 4 && /[^aeiou]s$/.test(word) && !/(ss|us|is)$/.test(word)) return word.slice(0, -1);
+        return word;
+      }
+
+      function normLabel(label) {
+        return String(label || '')
+          .toLowerCase()
+          .replace(/&/g, ' and ')
+          .replace(/[-_/]/g, ' ')
+          .replace(/[^a-z0-9 ]/g, ' ')
+          .replace(/\buser experience\b/g, 'ux')
+          .replace(/\buser interface\b/g, 'ui')
+          .replace(/\bgenerative ai\b/g, 'ai')
+          .replace(/\ba11y\b/g, 'accessibility')
+          .replace(/\b(and|for|the|a|an|of|in|to|with|your|my)\b/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function tokensOf(label) {
+        return normLabel(label).split(' ').filter(Boolean).map(stem);
+      }
+
+      function clusterOf(label) {
+        const text = normLabel(label);
+        for (const rule of CLUSTER_RULES) {
+          if (rule.test && rule.test.test(text)) return rule;
+        }
+        return CLUSTER_RULES[CLUSTER_RULES.length - 1];
+      }
+
+      /* ----------------------------- parsing ---------------------------- */
+
+      function splitCsvLine(line) {
+        const result = [];
+        let current = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              current += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === ',' && !inQuotes) {
+            result.push(current.trim());
+            current = '';
+          } else {
+            current += ch;
+          }
+        }
+        result.push(current.trim());
+        return result;
+      }
+
+      function signalKeyFor(category, isProfile) {
+        const key = normLabel(category);
+        if (isProfile) {
+          if (key.includes('tier')) return 'tier';
+          if (key.includes('aggregat')) return 'aggregated';
+          return key.replace(/ /g, '_') || 'notability';
+        }
+        if (key.includes('topic normalized')) return 'topic_normalized';
+        if (key.includes('topic score')) return 'topic_score';
+        if (key.includes('role')) return 'role_scope';
+        if (key.includes('tenure') || key.includes('experience')) return 'tenure';
+        if (key.includes('content') || key.includes('output')) return 'content_output';
+        if (key.includes('education') || key.includes('credential')) return 'education';
+        if (key.includes('validation') || key.includes('influence')) return 'validation';
+        return key.replace(/ /g, '_');
+      }
+
+      function canonicalSignal(raw) {
+        const key = normLabel(raw);
+        if (/^role/.test(key)) return 'role_scope';
+        if (/^(tenure|experience)/.test(key)) return 'tenure';
+        if (/^(content|output)/.test(key)) return 'content_output';
+        if (/^(education|credential)/.test(key)) return 'education';
+        if (/^(validation|influence)/.test(key)) return 'validation';
+        if (key.includes('topic normalized')) return 'topic_normalized';
+        if (key.includes('topic score')) return 'topic_score';
+        if (key.includes('tier')) return 'tier';
+        if (key.includes('aggregat')) return 'aggregated';
+        return key.replace(/ /g, '_');
+      }
+
+      function parseCsvToRecords(csvText) {
+        const lines = csvText.split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (lines.length < 2) return null;
+
+        const header = splitCsvLine(lines[0]).map(h => h.trim().toLowerCase());
+        const records = [];
+
+        const isLong = header.includes('snapshot_date')
+          && header.includes('signal_key')
+          && header.includes('value');
+
+        if (isLong) {
+          const iDate = header.indexOf('snapshot_date');
+          const iType = header.indexOf('subject_type');
+          const iId = header.indexOf('subject_id');
+          const iLabel = header.indexOf('subject_label');
+          const iSignal = header.indexOf('signal_key');
+          const iValue = header.indexOf('value');
+
+          for (let i = 1; i < lines.length; i++) {
+            const c = splitCsvLine(lines[i]);
+            const date = (c[iDate] || '').slice(0, 10);
+            const value = Number(c[iValue]);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(value)) continue;
+
+            const isProfile = (c[iType] || '').toLowerCase().includes('profile');
+            const label = ((iLabel > -1 ? c[iLabel] : '') || (iId > -1 ? c[iId] : '') || '').trim();
+
+            records.push({
+              date,
+              subjectType: isProfile ? 'profile' : 'topic',
+              subject: isProfile ? 'self' : label,
+              signal: canonicalSignal(c[iSignal]),
+              value
+            });
+          }
+          return records.length ? { records, format: 'long' } : null;
+        }
+
+        /* Wide LinkedIn export: ScoreType, Topic, Category, Range, <dates…> */
+        const dateCols = [];
+        header.forEach((h, idx) => {
+          if (idx >= 4 && /^\d{4}-\d{2}-\d{2}$/.test(h)) dateCols.push(idx);
+        });
+        if (!dateCols.length) return null;
+
+        for (let i = 1; i < lines.length; i++) {
+          const c = splitCsvLine(lines[i]);
+          if (c.length < 5) continue;
+
+          const scoreType = (c[0] || '').toLowerCase();
+          const topic = (c[1] || '').trim();
+          const category = (c[2] || '').trim();
+
+          const isProfile = scoreType.includes('notability');
+          if (!isProfile && !scoreType.includes('knowledge')) continue;
+          if (!isProfile && !topic) continue;
+
+          const signal = signalKeyFor(category, isProfile);
+
+          for (const idx of dateCols) {
+            const raw = (c[idx] || '').trim();
+            if (!raw) continue;
+            const value = Number(raw);
+            if (!Number.isFinite(value)) continue;
+            records.push({
+              date: header[idx],
+              subjectType: isProfile ? 'profile' : 'topic',
+              subject: isProfile ? 'self' : topic,
+              signal,
+              value
+            });
+          }
+        }
+
+        return records.length ? { records, format: 'wide' } : null;
+      }
+
+      /* ------------------------ topic resolution ------------------------ */
+
+      function mergeTopics(rawTopics, manualMerges) {
+        rawTopics.forEach(t => {
+          t.norm = normLabel(t.label) || t.label.toLowerCase();
+          t.tokens = tokensOf(t.label);
+          t.cluster = clusterOf(t.label);
+        });
+
+        /* Inverse document frequency: rare words ("regulated", "wcag") count
+           for more than words every topic shares ("design", "strategy"). */
+        const df = new Map();
+        for (const t of rawTopics) {
+          for (const tok of new Set(t.tokens)) df.set(tok, (df.get(tok) || 0) + 1);
+        }
+        const total = rawTopics.length || 1;
+        const weight = tok => Math.log((total + 1) / ((df.get(tok) || 0) + 1)) + 0.1;
+
+        const similarity = (a, b) => {
+          const A = new Set(a.tokens);
+          const B = new Set(b.tokens);
+          let shared = 0;
+          let union = 0;
+          for (const tok of new Set([...A, ...B])) {
+            const w = weight(tok);
+            union += w;
+            if (A.has(tok) && B.has(tok)) shared += w;
+          }
+          return union ? shared / union : 0;
+        };
+
+        const parent = rawTopics.map((_, i) => i);
+        const find = i => {
+          while (parent[i] !== i) {
+            parent[i] = parent[parent[i]];
+            i = parent[i];
+          }
+          return i;
+        };
+        const unite = (i, j) => {
+          const a = find(i);
+          const b = find(j);
+          if (a !== b) parent[b] = a;
+        };
+
+        const byNorm = new Map();
+        rawTopics.forEach((t, i) => {
+          if (byNorm.has(t.norm)) unite(byNorm.get(t.norm), i);
+          else byNorm.set(t.norm, i);
+        });
+
+        for (const [from, to] of manualMerges) {
+          if (byNorm.has(from) && byNorm.has(to)) unite(byNorm.get(from), byNorm.get(to));
+        }
+
+        const rawSuggestions = [];
+        for (let i = 0; i < rawTopics.length; i++) {
+          for (let j = i + 1; j < rawTopics.length; j++) {
+            const sameCluster = rawTopics[i].cluster.id === rawTopics[j].cluster.id;
+            const score = similarity(rawTopics[i], rawTopics[j]);
+            if (sameCluster) {
+              if (score >= 0.48) unite(i, j);
+              else if (score >= 0.32) rawSuggestions.push({ i, j, score });
+            } else {
+              if (score >= 0.65) unite(i, j);
+              else if (score >= 0.45) rawSuggestions.push({ i, j, score });
+            }
+          }
+        }
+
+        const groups = new Map();
+        rawTopics.forEach((t, i) => {
+          const root = find(i);
+          if (!groups.has(root)) groups.set(root, []);
+          groups.get(root).push(t);
+        });
+
+        const topics = [];
+        const topicByRoot = new Map();
+        for (const [root, members] of groups.entries()) {
+          members.sort((a, b) => b.snapshots - a.snapshots || b.label.length - a.label.length);
+          const canonical = members[0];
+
+          const byDate = new Map();
+          for (const m of members) {
+            for (const p of m.points) {
+              if (!byDate.has(p.date)) byDate.set(p.date, []);
+              byDate.get(p.date).push(p);
+            }
+          }
+
+          const points = [...byDate.entries()]
+            .map(([date, list]) => ({
+              date,
+              value: round2(mean(list.map(p => p.value))),
+              signals: list.reduce((acc, p) => Object.assign(acc, p.signals), {})
+            }))
+            .sort((a, b) => a.date.localeCompare(b.date));
+
+          const first = points[0];
+          const latest = points[points.length - 1];
+
+          const topicObj = {
+            id: canonical.norm,
+            label: canonical.label,
+            aliases: members.filter(m => m !== canonical).map(m => m.label),
+            rawCount: members.length,
+            cluster: clusterOf(canonical.label),
+            points,
+            latest: latest.value,
+            latestDate: latest.date,
+            latestSignals: latest.signals,
+            first: first.value,
+            firstDate: first.date,
+            delta: round2(latest.value - first.value),
+            snapshots: points.length,
+            /* "profile" = LinkedIn scores the five human signals for it, so it
+               describes what you are known for. "ambient" = a background tag
+               that only has a topic score. */
+            kind: members.some(m => m.hasCred) ? 'profile' : 'ambient',
+            tokens: canonical.tokens,
+            stability: points.length >= 5 ? 'established' : points.length >= 2 ? 'emerging' : 'provisional'
+          };
+          topics.push(topicObj);
+          topicByRoot.set(root, topicObj);
+        }
+
+        const seenPairs = new Set();
+        const suggestions = [];
+        for (const s of rawSuggestions) {
+          const a = topicByRoot.get(find(s.i));
+          const b = topicByRoot.get(find(s.j));
+          if (!a || !b || a.id === b.id) continue;
+          const pairKey = a.id < b.id ? `${a.id}|${b.id}` : `${b.id}|${a.id}`;
+          if (seenPairs.has(pairKey)) continue;
+          seenPairs.add(pairKey);
+          suggestions.push({ a, b, score: s.score });
+        }
+
+        return {
+          topics,
+          suggestions: suggestions.sort((x, y) => y.score - x.score)
+        };
+      }
+
+      function buildProfileSignals(profileSeries) {
+        return [...profileSeries.entries()].map(([signal, byDate]) => {
+          const points = [...byDate.entries()]
+            .map(([date, value]) => ({ date, value }))
+            .sort((a, b) => a.date.localeCompare(b.date));
+          const first = points[0];
+          const latest = points[points.length - 1];
+          return {
+            signal,
+            label: SIGNAL_LABELS[signal] || signal.replace(/_/g, ' '),
+            latest: latest.value,
+            latestDate: latest.date,
+            first: first.value,
+            firstDate: first.date,
+            delta: round2(latest.value - first.value),
+            max: signal === 'tier' ? 4 : 5
+          };
+        }).sort((a, b) => b.latest - a.latest || b.delta - a.delta);
+      }
+
+      function buildModel(records) {
+        const topicSeries = new Map();
+        const profileSeries = new Map();
+        const dateSet = new Set();
+
+        for (const rec of records) {
+          dateSet.add(rec.date);
+
+          if (rec.subjectType === 'profile') {
+            if (!profileSeries.has(rec.signal)) profileSeries.set(rec.signal, new Map());
+            profileSeries.get(rec.signal).set(rec.date, rec.value);
+            continue;
+          }
+
+          if (!topicSeries.has(rec.subject)) topicSeries.set(rec.subject, new Map());
+          const byDate = topicSeries.get(rec.subject);
+          if (!byDate.has(rec.date)) byDate.set(rec.date, {});
+          byDate.get(rec.date)[rec.signal] = rec.value;
+        }
+
+        const rawTopics = [];
+        for (const [label, byDate] of topicSeries) {
+          const points = [];
+          for (const [date, signals] of byDate) {
+            const cred = CRED_SIGNALS.map(k => signals[k]).filter(v => typeof v === 'number');
+            let value = null;
+            if (cred.length) value = mean(cred);
+            else if (typeof signals.topic_normalized === 'number') value = signals.topic_normalized;
+            if (value == null) continue;
+            points.push({ date, value: round2(value), signals });
+          }
+          points.sort((a, b) => a.date.localeCompare(b.date));
+          if (!points.length) continue;
+          const hasCred = points.some(p => CRED_SIGNALS.some(k => typeof p.signals[k] === 'number'));
+          rawTopics.push({ label, points, snapshots: points.length, hasCred });
+        }
+
+        const merged = mergeTopics(rawTopics, state.manualMerges);
+        const dates = [...dateSet].sort();
+        const recentDates = new Set(dates.slice(-3));
+        if (dates.length >= 4) {
+          for (const t of merged.topics) {
+            t.stale = !recentDates.has(t.latestDate) && !state.unStaled.has(t.id);
+          }
+        }
+
+        return {
+          topics: merged.topics,
+          suggestions: merged.suggestions,
+          profile: buildProfileSignals(profileSeries),
+          dates
+        };
+      }
+
+      /* --------------------------- goal scoring -------------------------- */
+
+      function weakestSignal(topic) {
+        const present = CRED_SIGNALS
+          .filter(k => typeof topic.latestSignals[k] === 'number')
+          .map(k => ({ key: k, value: topic.latestSignals[k] }))
+          .sort((a, b) => a.value - b.value);
+        return present[0] || null;
+      }
+
+      function actionFor(topic) {
+        if (topic.unscored) {
+          return `No signal yet. Publish two posts using “${topic.label}” that name a real decision and outcome.`;
+        }
+        if (topic.gap <= 0 && topic.stability === 'provisional') {
+          return `At ${topic.latest.toFixed(2)}/4, but only seen once — publish 1–2 concrete posts to lock this in.`;
+        }
+        if (topic.gap <= 0) return null;
+        if (topic.weakest) {
+          const lever = TOPIC_LEVERS[topic.weakest.key];
+          return typeof lever === 'function' ? lever(topic) : (lever || `Publish one specific piece on ${topic.label}.`);
+        }
+        return 'This is a background tag. Leave it alone unless your goal touches it.';
+      }
+
+      function applyGoal(model, goalConfig) {
+        const byNorm = new Map(model.topics.map(t => [t.id, t]));
+        const used = new Set();
+        const targets = [];
+
+        for (const raw of goalConfig.topics) {
+          const norm = normLabel(raw);
+          if (!norm) continue;
+
+          let match = byNorm.get(norm);
+          if (!match) {
+            match = model.topics.find(t => !used.has(t.id) && (t.id.includes(norm) || norm.includes(t.id)));
+          }
+          if (!match) {
+            const aliases = TARGET_ALIASES[norm];
+            if (aliases) {
+              const candidates = model.topics
+                .filter(t => !used.has(t.id) && aliases.every(a => (t.tokens || []).some(tok => tok.includes(a))))
+                .sort((a, b) => b.latest - a.latest);
+              match = candidates[0];
+            }
+          }
+          if (!match) {
+            const targetToks = tokensOf(raw);
+            if (targetToks.length) {
+              const candidates = model.topics
+                .filter(t => !used.has(t.id) && targetToks.some(tok => tok.length >= 4 && (t.tokens || []).includes(tok)))
+                .sort((a, b) => {
+                  const aHits = targetToks.filter(tok => (a.tokens || []).includes(tok)).length;
+                  const bHits = targetToks.filter(tok => (b.tokens || []).includes(tok)).length;
+                  return bHits - aHits || b.latest - a.latest;
+                });
+              match = candidates[0];
+            }
+          }
+
+          if (match) {
+            used.add(match.id);
+            targets.push(match);
+          } else {
+            targets.push({
+              id: 'target:' + norm,
+              label: raw,
+              aliases: [],
+              rawCount: 0,
+              cluster: clusterOf(raw),
+              points: [],
+              latest: 1,
+              latestDate: null,
+              latestSignals: {},
+              first: 1,
+              firstDate: null,
+              delta: 0,
+              snapshots: 0,
+              kind: 'target',
+              tokens: tokensOf(raw),
+              stability: 'unscored',
+              unscored: true
+            });
+          }
+        }
+
+        const targetIds = new Set(targets.map(t => t.id));
+        const all = [...model.topics, ...targets.filter(t => t.unscored)];
+
+        for (const t of all) {
+          const isTarget = targetIds.has(t.id);
+          const gap = t.unscored ? round2(goalConfig.level - 1) : round2(Math.max(0, goalConfig.level - t.latest));
+
+          let weight = 1;
+          if (goalConfig.focus === 'pivot') {
+            weight = isTarget ? 2 : (t.latest >= 3.2 ? 0.25 : 0.35);
+          } else if (goalConfig.focus === 'deepen') {
+            weight = isTarget ? 1.5 : (t.latest >= 3 ? 1 : 0.15);
+          } else if (goalConfig.focus === 'elevate') {
+            weight = isTarget ? 1.5 : (t.latest >= 2.8 ? 0.75 : 0.35);
+          }
+
+          const confidence = t.unscored ? 1.4
+            : t.stability === 'provisional' ? (isTarget ? 0.6 : 0.2)
+            : t.stability === 'emerging' ? 0.85
+            : 1;
+          const recency = t.stale ? 0.35 : 1;
+
+          t.isTarget = isTarget;
+          t.gap = gap;
+          t.priority = round2(gap * weight * confidence * recency);
+          t.weakest = weakestSignal(t);
+          const credVals = CRED_SIGNALS.map(k => t.latestSignals && t.latestSignals[k]).filter(v => typeof v === 'number');
+          t.nicheTotal = credVals.length === CRED_SIGNALS.length ? credVals.reduce((a, b) => a + b, 0) : null;
+          t.action = actionFor(t);
+        }
+
+        return { ...model, all, targets, targetIds };
+      }
+
+      /* ----------------------------- rendering --------------------------- */
+
+      function renderKpis(view, model) {
+        const el = document.getElementById('kpi-grid');
+        const tier = model.profile.find(p => p.signal === 'tier');
+        const scored = view.all.filter(t => !t.unscored && t.kind === 'profile');
+        const topTopic = [...scored].sort((a, b) => b.latest - a.latest || b.snapshots - a.snapshots)[0];
+        const consistent = scored.filter(t => t.stability === 'established').length;
+        const provisional = scored.filter(t => t.stability === 'provisional').length;
+        const rawLabels = model.topics.reduce((sum, t) => sum + t.rawCount, 0);
+        const ambient = view.all.filter(t => !t.unscored && t.kind === 'ambient').length;
+
+        const tiles = [
+          {
+            label: 'Notability tier',
+            value: tier ? `${tier.latest} / 4` : '—',
+            meta: tier
+              ? (tier.delta > 0 ? `Up ${tier.delta} from ${tier.first} (${tier.firstDate})` : `Flat since ${tier.firstDate}`)
+              : 'No tier row in this file'
+          },
+          {
+            label: 'Strongest niche',
+            value: topTopic ? `${topTopic.latest.toFixed(2)} / 4` : '—',
+            meta: topTopic
+              ? `${topTopic.label}${topTopic.nicheTotal != null ? ` (${topTopic.nicheTotal}/20)` : ''}`
+              : 'No niche topics scored yet'
+          },
+          {
+            label: 'Consistent niches',
+            value: scored.length ? `${consistent} of ${scored.length}` : '—',
+            meta: `Seen in 5+ snapshots · ${provisional} seen once`
+          },
+          {
+            label: 'Topics tracked',
+            value: `${scored.length} niche · ${ambient} broad`,
+            meta: `${model.dates.length} snapshots · ${rawLabels - model.topics.length} duplicates merged`
+          }
+        ];
+
+        el.innerHTML = tiles.map(t => `
+          <div class="kpi-tile">
+            <span class="kpi-tile__label">${esc(t.label)}</span>
+            <span class="kpi-tile__value">${esc(t.value)}</span>
+            <span class="kpi-tile__meta">${esc(t.meta)}</span>
+          </div>
+        `).join('');
+      }
+
+      function renderClusters(view) {
+        const el = document.getElementById('cluster-list');
+        const groups = new Map();
+
+        for (const t of view.all) {
+          if (t.unscored || t.kind !== 'profile') continue;
+          if (!groups.has(t.cluster.id)) groups.set(t.cluster.id, { label: t.cluster.label, values: [] });
+          groups.get(t.cluster.id).values.push(t.latest);
+        }
+
+        const rows = [...groups.values()]
+          .map(g => ({ label: g.label, avg: round2(mean(g.values)), count: g.values.length }))
+          .sort((a, b) => b.avg - a.avg);
+
+        const targetPct = Math.min(100, Math.max(0, ((goal.level - 1) / 3) * 100));
+
+        el.innerHTML = rows.map(r => {
+          const pct = Math.min(100, Math.max(0, ((r.avg - 1) / 3) * 100));
+          return `
+            <div class="cluster-row">
+              <span class="cluster-row__label">${esc(r.label)}</span>
+              <span class="cluster-row__value">${r.avg.toFixed(2)} / 4 · ${r.count} ${r.count === 1 ? 'topic' : 'topics'}</span>
+              <div class="cluster-row__track">
+                <div class="progress-track" role="progressbar" aria-label="${esc(r.label)}" aria-valuemin="1" aria-valuemax="4" aria-valuenow="${r.avg}" aria-valuetext="${r.avg.toFixed(2)} out of 4 across ${r.count} topics">
+                  <div class="progress-fill progress-fill--aqua" style="width: ${pct}%;"></div>
+                </div>
+                <span class="target-tick" style="left: ${targetPct}%;" aria-hidden="true"></span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderNotability(model) {
+        const tierEl = document.getElementById('notability-tier-value');
+        const tierMeta = document.getElementById('tier-delta-text');
+        const list = document.getElementById('notability-list');
+        const tier = model.profile.find(p => p.signal === 'tier');
+
+        if (tier) {
+          tierEl.textContent = `${tier.latest} / 4`;
+          tierMeta.textContent = tier.delta > 0
+            ? `Up ${tier.delta} from ${tier.first} (${tier.firstDate})`
+            : `Holding at ${tier.latest} since ${tier.firstDate}`;
+        } else {
+          tierEl.textContent = '—';
+          tierMeta.textContent = 'No tier row found';
+        }
+
+        const rows = model.profile.filter(p => p.signal !== 'tier' && p.signal !== 'aggregated');
+
+        list.innerHTML = rows.map(p => {
+          const pct = Math.min(100, Math.max(0, (p.latest / p.max) * 100));
+          const badge = p.delta > 0
+            ? `<span class="delta-pill delta-pill--up">+${p.delta}</span>`
+            : p.delta < 0
+              ? `<span class="delta-pill">${p.delta}</span>`
+              : `<span class="delta-pill">&mdash;</span>`;
+          const lever = p.latest <= 3 ? PROFILE_LEVERS[p.signal] : null;
+
+          return `
+            <div class="metric-row">
+              <div class="metric-row__header">
+                <span class="metric-row__label">${esc(p.label)}</span>
+                <span class="metric-row__meta">${badge} <strong>${p.latest}/${p.max}</strong></span>
+              </div>
+              <div class="progress-track" role="progressbar" aria-label="${esc(p.label)}" aria-valuemin="0" aria-valuemax="${p.max}" aria-valuenow="${p.latest}" aria-valuetext="${p.latest} out of ${p.max}">
+                <div class="progress-fill" style="width: ${pct}%;"></div>
+              </div>
+              ${lever ? `<span class="alias-note">${esc(lever)}</span>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderActions(view) {
+        const el = document.getElementById('action-list');
+        const kindRank = t => (t.unscored ? 0 : t.kind === 'profile' ? 1 : 2);
+        const scored = view.all.filter(t => !t.unscored && (state.showAll || (t.kind === 'profile' && !t.stale)));
+
+        if (state.sort === 'priority') {
+          scored.sort((a, b) => kindRank(a) - kindRank(b) || b.priority - a.priority || a.latest - b.latest);
+        } else {
+          scored.sort((a, b) => kindRank(a) - kindRank(b) || b.latest - a.latest);
+        }
+
+        const unscored = state.sort === 'priority' ? view.all.filter(t => t.unscored) : [];
+        const rows = [...unscored, ...scored];
+        const shown = state.showAll ? rows : rows.slice(0, 10);
+
+        if (!shown.length) {
+          el.innerHTML = '<p class="muted-copy" style="margin:0;">No active niche topics found — click “Show all topics” to inspect broad categories.</p>';
+          return;
+        }
+
+        el.innerHTML = shown.map(t => {
+          const statusTag = t.unscored
+            ? '<span class="delta-pill delta-pill--up">Target · start here</span>'
+            : t.isTarget && t.gap > 0
+              ? '<span class="delta-pill delta-pill--up">Target</span>'
+              : t.gap <= 0 && t.stability === 'provisional'
+                ? '<span class="delta-pill">Needs improvement · seen once</span>'
+                : t.gap <= 0
+                  ? '<span class="delta-pill delta-pill--up">On target</span>'
+                  : '';
+
+          const gapBadge = t.unscored
+            ? '<span class="delta-pill">New topic</span>'
+            : t.gap > 0
+              ? `<span class="delta-pill">${t.gap.toFixed(2)} to goal</span>`
+              : '';
+
+          const stabilityShort = {
+            established: 'Seen 5+ exports',
+            emerging: 'Seen 2–4 exports',
+            provisional: 'Seen once'
+          };
+
+          const current = t.unscored ? '—' : `${t.latest.toFixed(2)}/4`;
+
+          const leftStats = [];
+          if (t.weakest) {
+            const sigName = SIGNAL_LABELS[t.weakest.key] || t.weakest.key;
+            const sigHint = SIGNAL_HINTS[t.weakest.key];
+            leftStats.push(`<span class="action-row__stat"><span class="action-row__stat-label">Improve here:</span><strong>${esc(sigName)} (${t.weakest.value}/4)</strong>${sigHint ? `<span>— ${esc(sigHint)}</span>` : ''}</span>`);
+          }
+
+          const rightStats = [
+            `<span class="action-row__stat"><span class="action-row__stat-label">Now:</span><strong>${current}</strong></span>`
+          ];
+          if (!t.unscored) {
+            rightStats.push(`<span class="action-row__stat"><span>${stabilityShort[t.stability] || t.stability}${t.stale ? ` · last seen ${esc(t.latestDate)}` : ''}</span></span>`);
+          }
+
+          const move = t.action || 'On target — keep referencing this in posts, no need to push harder.';
+
+          return `
+            <article class="action-row" role="listitem">
+              <div class="action-row__head">
+                <div class="action-row__title-group">
+                  <span class="action-row__title">${esc(t.label)}</span>
+                  ${statusTag}
+                </div>
+                ${gapBadge}
+              </div>
+              <p class="action-row__lever" style="margin:0;"><span class="action-row__lever-label">💡 Do this: </span>${esc(move)}</p>
+              <div class="action-row__stats">
+                <div class="action-row__stat-group">${leftStats.join('')}</div>
+                <div class="action-row__stat-group">${rightStats.join('')}</div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderDuplicates(model) {
+        const el = document.getElementById('dup-report');
+        const merged = model.topics.filter(t => t.aliases.length);
+        const parts = [];
+
+        const pairKeyOf = (a, b) => (a.id < b.id ? `${a.id}|${b.id}` : `${b.id}|${a.id}`);
+        const suggestions = model.suggestions.filter(s => !state.ignoredPairs.has(pairKeyOf(s.a, s.b)));
+
+        const GRID_LIMIT = 4; /* 2 columns x 2 rows */
+        if (suggestions.length) {
+          parts.push(`
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+              <p class="muted-copy" style="margin:0;"><strong>Needs your review (${suggestions.length}):</strong> Are these the same topic?</p>
+              <button type="button" class="btn btn--primary btn--compact merge-all-btn">Use your recommendations (${suggestions.length})</button>
+            </div>
+          `);
+          const shownSug = state.dupExpanded ? suggestions : suggestions.slice(0, GRID_LIMIT);
+          parts.push(`<div class="compact-grid">${shownSug.map(s => {
+            const pk = pairKeyOf(s.a, s.b);
+            const naturalKeep = s.a.snapshots >= s.b.snapshots ? s.a : s.b;
+            const swapped = state.swappedPairs.has(pk);
+            const keep = swapped ? (naturalKeep === s.a ? s.b : s.a) : naturalKeep;
+            const drop = keep === s.a ? s.b : s.a;
+            const dropMeta = `${drop.latest.toFixed(2)}/4 · ${drop.snapshots}×`;
+            const keepMeta = `${keep.latest.toFixed(2)}/4 · ${keep.snapshots}×`;
+            return `
+              <div class="dup-group compact-item">
+                <span class="dup-group__title">“${esc(drop.label)}” <span class="muted-copy">(${dropMeta})</span> → “${esc(keep.label)}” <span class="muted-copy">(${keepMeta})</span></span>
+                <div class="dup-group__actions" style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+                  <button type="button" class="btn btn--primary btn--compact merge-btn" data-merge="${esc(drop.id)}|${esc(keep.id)}" data-label="“${esc(drop.label)}” → “${esc(keep.label)}”">Combine</button>
+                  <button type="button" class="btn btn--secondary btn--compact swap-pair-btn" data-pair="${esc(pk)}" title="Keep “${esc(drop.label)}” instead">Swap ⇄</button>
+                  <button type="button" class="btn btn--secondary btn--compact ignore-pair-btn" data-pair="${esc(pk)}">Keep separate</button>
+                </div>
+              </div>
+            `;
+          }).join('')}</div>`);
+          if (suggestions.length > GRID_LIMIT) {
+            parts.push(`<div><button type="button" class="btn btn--secondary btn--compact toggle-more-btn" data-target="dup">${state.dupExpanded ? 'Show fewer' : `Show all ${suggestions.length}`}</button></div>`);
+          }
+        }
+
+        if (state.manualMergeHistory.length) {
+          parts.push(`<p class="muted-copy" style="margin:0;"><strong>Combined by you:</strong></p>`);
+          parts.push(`<div class="compact-grid">${state.manualMergeHistory.map((h, i) => `
+            <div class="dup-group compact-item">
+              <span class="dup-group__title">${h.bulk ? `Used all recommendations (${h.froms.length} combined)` : esc(h.label)}</span>
+              <div class="dup-group__actions" style="display:flex; gap:0.5rem;">
+                <button type="button" class="btn btn--secondary btn--compact undo-merge-btn" data-index="${i}">${h.bulk ? 'Undo all' : 'Undo'}</button>
+              </div>
+            </div>
+          `).join('')}</div>`);
+        }
+
+        if (merged.length) {
+          const collapsed = merged.reduce((n, t) => n + t.aliases.length, 0);
+          parts.push(`
+            <details class="disclosure" style="margin-top:0.25rem;">
+              <summary class="disclosure__summary">Already combined automatically (${collapsed} renamed label${collapsed === 1 ? '' : 's'} → ${merged.length} topic${merged.length === 1 ? '' : 's'})</summary>
+              <div class="dup-list" style="margin-top:0.75rem;">
+                ${merged.slice(0, 20).map(t => `
+                  <div class="dup-group">
+                    <span class="dup-group__title">Kept “${esc(t.label)}”</span>
+                    <span class="dup-group__list">Also appeared as: ${t.aliases.map(esc).join(', ')}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </details>
+          `);
+        } else if (!suggestions.length && !state.manualMergeHistory.length) {
+          parts.push('<p class="muted-copy" style="margin:0;">All clean — no duplicate or renamed labels need your review.</p>');
+        }
+
+        el.innerHTML = parts.join('');
+      }
+
+      function renderStaleTopics(model) {
+        const disclosure = document.getElementById('stale-topics-disclosure');
+        const summary = document.getElementById('stale-topics-summary');
+        const report = document.getElementById('stale-topics-report');
+        if (!disclosure || !summary || !report) return;
+
+        const stale = (model.topics || [])
+          .filter(t => t.kind === 'profile' && t.stale)
+          .sort((a, b) => b.latest - a.latest || (b.latestDate || '').localeCompare(a.latestDate || ''));
+
+        if (!stale.length && !state.unStaled.size) {
+          disclosure.style.display = 'none';
+          report.innerHTML = '';
+          return;
+        }
+
+        disclosure.style.display = '';
+        summary.textContent = stale.length
+          ? `Filtered out of Step 3: ${stale.length} stale topic${stale.length === 1 ? '' : 's'} (not seen in recent exports)`
+          : `All stale topics marked active (${state.unStaled.size} restored)`;
+
+        const STALE_LIMIT = 6; /* 2 columns x 3 compact rows */
+        const shownStale = state.staleExpanded ? stale : stale.slice(0, STALE_LIMIT);
+        const parts = [];
+        if (shownStale.length) {
+          parts.push(`<div class="compact-grid">${shownStale.map(t => `
+            <div class="compact-row">
+              <span class="compact-row__text"><strong>${esc(t.label)}</strong><span class="muted-copy">${t.latest.toFixed(2)}/4 · last seen ${esc(t.latestDate || '?')}</span></span>
+              <button type="button" class="btn btn--secondary btn--compact un-stale-btn" data-topic-id="${esc(t.id)}">Not stale</button>
+            </div>`).join('')}</div>`);
+        }
+        if (stale.length > STALE_LIMIT) {
+          parts.push(`<div><button type="button" class="btn btn--secondary btn--compact toggle-more-btn" data-target="stale">${state.staleExpanded ? 'Show fewer' : `Show all ${stale.length}`}</button></div>`);
+        }
+
+        const restored = (model.topics || []).filter(t => state.unStaled.has(t.id));
+        if (restored.length) {
+          parts.push(`<p class="muted-copy" style="margin:0.5rem 0 0;"><strong>Marked not stale (${restored.length}):</strong> now included in Step 3.</p>`);
+          parts.push(`<div class="compact-grid">${restored.map(t => `
+            <div class="compact-row">
+              <span class="compact-row__text"><strong>${esc(t.label)}</strong><span class="muted-copy">${t.latest.toFixed(2)}/4 · last seen ${esc(t.latestDate || '?')}</span></span>
+              <button type="button" class="btn btn--secondary btn--compact reset-unstaled-btn" data-topic-id="${esc(t.id)}">Reset to stale</button>
+            </div>`).join('')}</div>`);
+        }
+
+        report.innerHTML = parts.join('');
+      }
+
+      function renderGapTable(view) {
+        const body = document.getElementById('gap-table-body');
+        if (!body) return;
+        const rank = t => (t.unscored ? 0 : t.kind === 'profile' ? 1 : 2);
+        const pool = state.showAll ? view.all : view.all.filter(t => t.unscored || t.kind === 'profile');
+        const rows = [...pool].sort((a, b) => rank(a) - rank(b) || b.priority - a.priority || b.latest - a.latest);
+        const limit = state.showAll ? 60 : 25;
+
+        body.innerHTML = rows.slice(0, limit).map(t => {
+          const alias = t.aliases.length
+            ? `<br><span class="alias-note">formerly ${esc(t.aliases.join(', '))}</span>`
+            : '';
+          const shortStability = {
+            established: '5+ snapshots',
+            emerging: '2–4 snapshots',
+            provisional: '1 snapshot'
+          };
+          const evidence = t.unscored
+            ? '<span class="chip chip--unscored">no signal</span>'
+            : `<span class="chip chip--${t.stability}">${shortStability[t.stability] || t.stability}</span>`;
+          const move = t.action || 'On target — reference it, do not grow it.';
+
+          return `
+            <tr>
+              <td>${esc(t.label)}${alias}</td>
+              <td>${esc(t.cluster.label)}</td>
+              <td class="num">${t.unscored ? '—' : t.latest.toFixed(2)}</td>
+              <td class="num">${goal.level.toFixed(1)}</td>
+              <td class="num">${t.unscored ? 'full' : t.gap.toFixed(2)}</td>
+              <td>${evidence}</td>
+              <td>${esc(move)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderPillars(view) {
+        const anchors = view.all
+          .filter(t => !t.unscored && t.kind === 'profile')
+          .sort((a, b) => b.latest - a.latest || b.snapshots - a.snapshots)
+          .slice(0, 2);
+
+        const growthPool = view.targets.length ? view.targets : view.all.filter(t => t.gap > 0);
+        const growth = [...growthPool].sort((a, b) => b.priority - a.priority || b.gap - a.gap);
+
+        const a1 = anchors[0];
+        const a2 = anchors[1];
+        const g1 = growth[0];
+        const g2 = growth[1];
+
+        const anchor1 = a1 ? a1.label : 'Core craft';
+        const anchor2 = a2 ? a2.label : 'Systems thinking';
+        const growth1 = g1 ? g1.label : 'Emerging tech';
+        const growth2 = g2 ? g2.label : 'Ecosystem leadership';
+        const roleNote = goal.role ? ` for ${goal.role}` : '';
+
+        const statusOf = (t) => !t ? 'no signal yet' : t.unscored ? 'no signal yet' : `${t.latest.toFixed(2)}/4 → ${goal.level.toFixed(1)}/4`;
+        const signalMove = (t) => {
+          if (!t) return 'Content & output (posts & receipts you publish)';
+          if (t.unscored) return 'Start from zero: publish 2+ posts naming this topic explicitly';
+          if (t.weakest) {
+            const name = SIGNAL_LABELS[t.weakest.key] || t.weakest.key;
+            const hint = SIGNAL_HINTS[t.weakest.key];
+            return `${name} (${t.weakest.value}/4)${hint ? ` — ${hint}` : ''}`;
+          }
+          return 'Keep referencing in posts to maintain momentum';
+        };
+
+        const pillars = [
+          {
+            tag: 'Pillar 01 · Bridge Anchor',
+            title: `${anchor1} × ${growth1}`,
+            desc: `Use your proven track record in ${anchor1} (${a1 ? `${a1.latest.toFixed(2)}/4` : 'anchor'}) as credibility to break into ${growth1} (${statusOf(g1)}).`,
+            angle: g1 && g1.action ? g1.action : `Share a real workflow or before/after connecting ${anchor1} to ${growth1}${roleNote}.`,
+            moves: signalMove(g1)
+          },
+          {
+            tag: 'Pillar 02 · Close Top Gap',
+            title: `${growth2} in Practice`,
+            desc: `Directly targets your Step 3 gap in ${growth2} (${statusOf(g2)}) so LinkedIn stops categorizing you only on legacy work.`,
+            angle: g2 && g2.action ? g2.action : `Break down one real decision, tradeoff, or teardown in ${growth2}${roleNote}.`,
+            moves: signalMove(g2)
+          },
+          {
+            tag: 'Pillar 03 · Human Edge',
+            title: `${anchor2} & Craft`,
+            desc: `Protects what already differentiates you (${anchor2}${a2 ? ` at ${a2.latest.toFixed(2)}/4` : ''}) with lived-in judgment generic AI posts can't copy.`,
+            angle: a2 && a2.action ? a2.action : `Show how you lead, teach, or solve messy problems${roleNote} with concrete receipts.`,
+            moves: signalMove(a2)
+          }
+        ];
+
+        document.getElementById('pillars-container').innerHTML = pillars.map(p => `
+          <article class="pillar-card">
+            <span class="pill pill--cyan">${esc(p.tag)}</span>
+            <h3 class="card-h3" style="margin: 0;">${esc(p.title)}</h3>
+            <p class="muted-copy" style="margin: 0;">${esc(p.desc)}</p>
+            <p class="muted-copy" style="margin: 0;"><strong>Post angle:</strong> ${esc(p.angle)}</p>
+            <p class="muted-copy" style="margin: 0;"><strong>Step 3 signal this moves:</strong> ${esc(p.moves)}</p>
+          </article>
+        `).join('');
+
+        return pillars;
+      }
+
+      function renderPositioningPrompt(view) {
+        const tier = state.model.profile.find(p => p.signal === 'tier');
+        const dates = state.model.dates || [];
+        const dateSpan = dates.length > 1
+          ? `${dates.length} snapshots (${dates[0]} to ${dates[dates.length - 1]})`
+          : dates.length === 1
+            ? `1 snapshot (${dates[0]})`
+            : 'date range unavailable';
+
+        const notabilityLines = state.model.profile
+          .filter(p => p.signal !== 'aggregated' && p.signal !== 'tier')
+          .map(p => {
+            const deltaNote = p.delta < 0 ? ` [DROPPED ${p.delta}]` : p.delta > 0 ? ` [+${p.delta}]` : '';
+            return `- ${p.label}: ${p.latest}/${p.max} (first seen ${p.firstDate}: ${p.first}/${p.max})${deltaNote}`;
+          })
+          .join('\n');
+
+        const clusters = new Map();
+        for (const t of view.all) {
+          if (t.unscored || t.kind !== 'profile') continue;
+          if (!clusters.has(t.cluster.label)) clusters.set(t.cluster.label, []);
+          clusters.get(t.cluster.label).push(t);
+        }
+
+        const clusterLines = [...clusters.entries()]
+          .map(([label, list]) => {
+            const avg = mean(list.map(t => t.latest));
+            const provisional = list.filter(t => t.stability === 'provisional').length;
+            return {
+              avg,
+              line: `- ${label}: ${avg.toFixed(2)}/4 across ${list.length} topic${list.length === 1 ? '' : 's'}${provisional ? ` (${provisional} seen once)` : ''}`
+            };
+          })
+          .sort((a, b) => b.avg - a.avg)
+          .map(c => c.line)
+          .join('\n');
+
+        const anchors = view.all
+          .filter(t => !t.unscored && t.kind === 'profile')
+          .sort((a, b) => b.latest - a.latest || b.snapshots - a.snapshots)
+          .slice(0, 6);
+        const anchorLines = anchors.length
+          ? anchors.map(t => {
+              const trend = t.snapshots >= 2 && t.delta !== 0 ? `, trend ${t.delta > 0 ? '+' : ''}${t.delta.toFixed(2)}` : '';
+              return `- ${t.label} [${t.cluster.label}]: ${t.latest.toFixed(2)}/4 (${t.stability}${trend})`;
+            }).join('\n')
+          : '- None scored yet';
+
+        const rank = t => (t.unscored ? 0 : t.kind === 'profile' ? 1 : 2);
+        const activePool = view.all.filter(t => t.unscored || t.isTarget || !t.stale);
+        const ranked = [...activePool].sort((a, b) => rank(a) - rank(b) || b.priority - a.priority);
+        const staleLegacy = view.all
+          .filter(t => !t.unscored && !t.isTarget && t.kind === 'profile' && t.stale)
+          .sort((a, b) => b.latest - a.latest)
+          .slice(0, 6);
+        const ambientCount = view.all.filter(t => !t.unscored && t.kind === 'ambient').length;
+        const gapLines = ranked.slice(0, 12).map(t => {
+          const nichePart = t.nicheTotal != null ? ` (${t.nicheTotal}/20)` : '';
+          const now = t.unscored ? 'no signal' : `${t.latest.toFixed(2)}/4${nichePart}, ${t.stability}`;
+          const targetTag = t.isTarget ? ' [TARGET]' : '';
+          const weakNote = t.weakest ? ` | weakest: ${SIGNAL_LABELS[t.weakest.key] || t.weakest.key} (${t.weakest.value}/4)` : '';
+          const staleNote = t.stale ? ` | last seen ${t.latestDate}` : '';
+          const move = t.action ? ` → ${t.action}` : '';
+          return `- ${t.label}${targetTag} [${t.cluster.label}]: ${now} | gap ${t.gap.toFixed(2)}${weakNote}${staleNote}${move}`;
+        }).join('\n');
+        const staleLines = staleLegacy.length
+          ? `\n(Filtered stale/legacy non-target topics not seen recently: ${staleLegacy.map(t => `${t.label} ${t.latest.toFixed(2)}/4 [${t.latestDate}]`).join('; ')}.)`
+          : '';
+
+        const suggestionLines = (state.model.suggestions || []).slice(0, 10)
+          .map(s => `- "${s.a.label}" ↔ "${s.b.label}" (${Math.round(s.score * 100)}% overlap)`)
+          .join('\n');
+
+        const promptText = `Act as an executive positioning and LinkedIn content strategist. Below is diagnostic telemetry extracted from my LinkedIn "Inferred Credibility Scores.csv" file (${dateSpan}), reshaped into one row per measurement and merged so that renamed topics count once. I have stated a goal, a target level, and a focus.
+
+### 1. My Current Profile Signals
+- Notability tier: ${tier ? `${tier.latest} out of 4` : 'not available'}
+${notabilityLines}
+
+### 2. How My Topics Cluster (merged, 1–4 scale)
+${clusterLines}
+
+(${ambientCount} further Broad Category tags on the 1–4 scale exist at lower signal and are excluded here.)
+
+### 3. My Strongest Current Topics (Anchors)
+${anchorLines}
+
+### 4. My Goal
+- Where I want to go: ${goal.role || 'Target leadership role'}
+- Target expertise: ${goal.topics.join(', ') || 'not specified'}
+- Target credibility level: ${goal.level.toFixed(1)} / 4
+- Primary focus: ${goal.focus}
+
+### 5. Largest Gaps, Ranked
+${gapLines}${staleLines}
+${suggestionLines ? `\n### 6. Possible Unmerged Labels to Review\n${suggestionLines}\n` : ''}
+### ${suggestionLines ? '7' : '6'}. Your Task
+Treat these as directional signals of how LinkedIn currently categorizes me, not as a grade. Provide:
+1. Theme audit: which clusters and anchor topics are carrying my profile, and which are dead weight or legacy anchors I should stop feeding.
+2. Rename and merge review: any remaining topic labels that describe the same idea and should be consolidated in my headline and About copy.
+3. Signal audit: where my profile anchors me to legacy topics or declining Notability signals instead of my target positioning.
+4. Profile realignment: specific rewrites for my headline and About section that reinforce my target vocabulary without buzzwords.
+5. 30-day evidence plan: four concrete post angles mapped to the specific weakest signal each gap has, executable around a busy schedule.`;
+
+        document.getElementById('positioning-prompt-output').value = promptText;
+      }
+
+      function updateHeadlineCounter() {
+        const input = document.getElementById('headline-draft-input');
+        const counter = document.getElementById('headline-char-count');
+        if (!input || !counter) return;
+        const len = input.value.length;
+        counter.textContent = `${len} / 220 chars${len > 220 ? ' (trim for LinkedIn)' : ''}`;
+      }
+
+      function renderProfileDraft(view) {
+        const headlineEl = document.getElementById('headline-draft-input');
+        const aboutEl = document.getElementById('about-draft-input');
+        if (!headlineEl || !aboutEl) return;
+
+        const role = (goal.role || 'Design & Product Leader').split('(')[0].trim();
+        const topAnchors = view.all
+          .filter(t => !t.unscored && t.kind === 'profile')
+          .sort((a, b) => (b.stability === 'established' ? 1 : 0) - (a.stability === 'established' ? 1 : 0) || b.latest - a.latest)
+          .slice(0, 2)
+          .map(t => t.label);
+        const focusTopics = goal.topics.length ? goal.topics.slice(0, 3) : topAnchors;
+
+        const headline = `${role} | ${focusTopics.join(' · ')}`.slice(0, 220);
+        const anchorLine = topAnchors.length
+          ? `My strongest track record is in ${topAnchors.join(' and ')}.`
+          : 'My work bridges product craft, systems thinking, and practical execution.';
+        const bullets = (goal.topics.length ? goal.topics : topAnchors)
+          .slice(0, 4)
+          .map(t => `* ${t}`)
+          .join('\n');
+
+        const about = [
+          `I help teams turn complex problems into clear products and workflows as a ${role}.`,
+          '',
+          `${anchorLine} Right now I'm focused on connecting that foundation to ${focusTopics.join(', ')}—with an emphasis on real decisions, honest tradeoffs, and measurable outcomes.`,
+          '',
+          'Core areas I focus on:',
+          bullets || '* Product & UX Leadership',
+          '',
+          `Open to conversations around ${role} opportunities, advisory/speaking, and collaborative projects.`
+        ].join('\n');
+
+        headlineEl.value = headline;
+        aboutEl.value = about;
+        updateHeadlineCounter();
+      }
+
+      function renderAll() {
+        if (!state.model) return;
+        state.view = applyGoal(state.model, goal);
+
+        renderKpis(state.view, state.model);
+        renderClusters(state.view);
+        renderNotability(state.model);
+        renderActions(state.view);
+        renderDuplicates(state.model);
+        renderStaleTopics(state.model);
+        renderGapTable(state.view);
+        renderProfileDraft(state.view);
+        renderPositioningPrompt(state.view);
+        renderSharePreview();
+
+        state.pillars = renderPillars(state.view);
+        updateEvaluatorPrompt({ targetRole: goal.role || 'your target role', pillars: state.pillars });
+      }
+
+      function rebuild() {
+        state.model = buildModel(state.records);
+        renderAll();
+      }
+
+      function readGoal() {
+        goal.role = document.getElementById('target-role-input').value.trim();
+        goal.topics = document.getElementById('target-topics-input')
+          .value.split(',')
+          .map(t => t.trim())
+          .filter(Boolean);
+
+        const focusEl = document.querySelector('input[name="primary-focus"]:checked');
+        goal.focus = focusEl && focusEl.dataset.focus ? focusEl.dataset.focus : 'pivot';
+
+        const levelEl = document.getElementById('target-level-select');
+        goal.level = levelEl ? Number(levelEl.value) || 3.8 : 3.8;
+      }
+
+      function refresh() {
+        readGoal();
+        renderAll();
+      }
+
+      function renderScorecard() {
+        const container = document.getElementById('scorecard-dimensions');
+        container.innerHTML = DIMENSIONS.map(dim => {
+          const current = dimensionScores[dim.id];
+          const buttons = [1, 2, 3, 4, 5].map(val => `
+            <button
+              type="button"
+              class="score-btn ${current === val ? 'is-selected' : ''}"
+              data-dim="${dim.id}"
+              data-val="${val}"
+              aria-label="Rate ${dim.name} ${val} out of 5"
+              aria-pressed="${current === val}"
+            >${val}</button>
+          `).join('');
+
+          return `
+            <div class="scorecard-item">
+              <div class="scorecard-item__top">
+                <strong class="scorecard-item__name">${dim.name}</strong>
+                <div class="score-pills" role="group" aria-label="Rate ${dim.name} from 1 to 5">${buttons}</div>
+              </div>
+              <span class="scorecard-item__hint">${dim.hint}</span>
+            </div>
+          `;
+        }).join('');
+
+        const total = Object.values(dimensionScores).reduce((sum, v) => sum + v, 0);
+        const verdictScoreEl = document.getElementById('verdict-score');
+        const verdictBadgeEl = document.getElementById('verdict-badge');
+        const verdictGuidanceEl = document.getElementById('verdict-guidance');
+
+        if (total >= 25) {
+          verdictScoreEl.textContent = `${total} / 30 — SHIP NOW`;
+          verdictBadgeEl.textContent = 'Cornerstone Signal';
+          verdictGuidanceEl.textContent = 'High proof, a unique intersection, and strong 9–5 sustainability. Ship this next.';
+        } else if (total >= 19) {
+          verdictScoreEl.textContent = `${total} / 30 — SHAPE & SHARPEN`;
+          verdictBadgeEl.textContent = 'Strong Core';
+          verdictGuidanceEl.textContent = 'Strong core, but needs a sharper receipt or clearer takeaway before shipping.';
+        } else if (total >= 13) {
+          verdictScoreEl.textContent = `${total} / 30 — PARK IN IDEA BANK`;
+          verdictBadgeEl.textContent = 'Raw Material';
+          verdictGuidanceEl.textContent = 'Keep as raw material or a comment on someone else’s thread.';
+        } else {
+          verdictScoreEl.textContent = `${total} / 30 — DROP / ARCHIVE`;
+          verdictBadgeEl.textContent = 'Protect Focus';
+          verdictGuidanceEl.textContent = 'Too generic or off-pillar. Skip it to protect your energy.';
+        }
+      }
+
+      function updateEvaluatorPrompt({ targetRole, pillars }) {
+        const rawIdea = document.getElementById('raw-idea-input').value.trim() || '[Insert your raw idea or draft hook]';
+        const total = Object.values(dimensionScores).reduce((sum, v) => sum + v, 0);
+        const selfRatings = DIMENSIONS.map(d => `- ${d.name}: ${dimensionScores[d.id]}/5`).join('\n');
+        const pillarLines = pillars.map((p, idx) => `${idx + 1}. ${p.title}: ${p.desc}`).join('\n');
+
+        const evalPrompt = `### Context & Objective
+You are acting as a strategic editorial coach for (${targetRole}) building authority alongside a demanding schedule.
+Evaluate the raw post idea below before I invest time writing it. Filter for lived-in proof, unfair advantage, 9–5 sustainability, and real utility.
+
+### My Content Pillars
+${pillarLines}
+
+### Raw Idea / Draft Hook
+"${rawIdea}"
+
+### My Initial Self-Rating (${total}/30)
+${selfRatings}
+
+### Instructions
+1. Score the idea across the 6-Dimension Rubric (1–5 per dimension, 30 points max).
+2. Give a 1–2 sentence rationale for each score.
+3. Assign a Verdict: 25–30 SHIP NOW | 19–24 SHAPE & SHARPEN | 13–18 PARK | 6–12 DROP.
+4. Offer one concrete sharpening move to ground it in a specific receipt or bridge two pillars.`;
+
+        document.getElementById('evaluator-prompt-output').value = evalPrompt;
+      }
+
+      function loadCsv(text, label) {
+        const parsed = parseCsvToRecords(text);
+        if (!parsed) {
+          document.getElementById('dataset-status').textContent = 'Error: no Notability or Knowledge rows found';
+          return;
+        }
+
+        state.records = parsed.records;
+        state.manualMerges = new Map();
+        state.manualMergeHistory = [];
+        state.ignoredPairs = new Set();
+        state.unStaled = new Set();
+        state.swappedPairs = new Set();
+        state.showAll = false;
+
+        const isSample = label.includes('Steve Aoki');
+        const defaultRole = 'Chief Beats Officer at an AI company (bridging music, creator culture, and voice AI tools)';
+        const defaultIdea = "What I'm actually doing as Chief Beats Officer at Wispr Flow—and how I'm teaching artists and builders to use voice AI to ship faster without losing their creative voice.";
+        const roleInput = document.getElementById('target-role-input');
+        const ideaInput = document.getElementById('raw-idea-input');
+        const actionNote = document.getElementById('dataset-action-note');
+
+        document.getElementById('dataset-status').textContent = `Loaded: ${label} · ${parsed.format} format`;
+        if (actionNote) {
+          if (!isSample && roleInput && roleInput.value.trim() === defaultRole) {
+            actionNote.textContent = 'Next: update your Step 3 Positioning Goal below (currently still set to the Steve Aoki sample role).';
+            actionNote.removeAttribute('hidden');
+          } else {
+            actionNote.textContent = '';
+            actionNote.setAttribute('hidden', '');
+          }
+        }
+        if (!isSample && ideaInput && ideaInput.value.trim() === defaultIdea) {
+          ideaInput.value = '';
+          ideaInput.placeholder = 'Paste your own draft post idea or hook here to score it...';
+          DIMENSIONS.forEach(d => { dimensionScores[d.id] = 3; });
+          renderScorecard();
+        }
+        rebuild();
+      }
+
+      const dropzone = document.getElementById('csv-dropzone');
+      const fileInput = document.getElementById('csv-file-input');
+
+      dropzone.addEventListener('click', () => fileInput.click());
+      dropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          fileInput.click();
+        }
+      });
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('is-dragover');
+      });
+      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('is-dragover'));
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('is-dragover');
+        const file = e.dataTransfer.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (ev) => loadCsv(ev.target.result, file.name);
+          reader.readAsText(file);
+        }
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (ev) => loadCsv(ev.target.result, file.name);
+          reader.readAsText(file);
+        }
+      });
+
+      document.getElementById('load-sample-btn').addEventListener('click', () => {
+        loadCsv(SAMPLE_CSV, 'Steve Aoki sample (Nov 2026)');
+      });
+
+      const togglePasteBtn = document.getElementById('toggle-paste-btn');
+      const pasteDrawer = document.getElementById('paste-drawer');
+      togglePasteBtn.addEventListener('click', () => {
+        const isHidden = pasteDrawer.hasAttribute('hidden');
+        if (isHidden) {
+          pasteDrawer.removeAttribute('hidden');
+          togglePasteBtn.setAttribute('aria-expanded', 'true');
+        } else {
+          pasteDrawer.setAttribute('hidden', '');
+          togglePasteBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      document.getElementById('parse-pasted-btn').addEventListener('click', () => {
+        const raw = document.getElementById('raw-csv-textarea').value;
+        if (raw.trim()) loadCsv(raw, 'Pasted CSV Data');
+      });
+
+      const sortPriorityBtn = document.getElementById('sort-priority-btn');
+      const sortScoreBtn = document.getElementById('sort-score-btn');
+      const showAllBtn = document.getElementById('show-all-btn');
+
+      function setSortMode(mode) {
+        state.sort = mode;
+        sortPriorityBtn.setAttribute('aria-pressed', String(mode === 'priority'));
+        sortScoreBtn.setAttribute('aria-pressed', String(mode === 'score'));
+        if (state.view) renderActions(state.view);
+      }
+
+      sortPriorityBtn.addEventListener('click', () => setSortMode('priority'));
+      sortScoreBtn.addEventListener('click', () => setSortMode('score'));
+
+      showAllBtn.addEventListener('click', () => {
+        state.showAll = !state.showAll;
+        showAllBtn.setAttribute('aria-pressed', String(state.showAll));
+        showAllBtn.textContent = state.showAll ? 'Show top 10 only' : 'Show all topics';
+        if (!state.view) return;
+        renderActions(state.view);
+        renderGapTable(state.view);
+      });
+
+      /* Manual merges: the tool only auto-merges what it can prove. Everything
+         else is offered as a suggestion the reader can accept or undo. */
+      document.getElementById('dup-report').addEventListener('click', (e) => {
+        const mergeAllBtn = e.target.closest('.merge-all-btn');
+        if (mergeAllBtn && state.model) {
+          const pairKeyOf = (a, b) => (a.id < b.id ? `${a.id}|${b.id}` : `${b.id}|${a.id}`);
+          const suggestions = state.model.suggestions.filter(s => !state.ignoredPairs.has(pairKeyOf(s.a, s.b)));
+          const resolveKeep = (id) => {
+            let cur = id;
+            const seen = new Set();
+            while (state.manualMerges.has(cur) && !seen.has(cur)) {
+              seen.add(cur);
+              cur = state.manualMerges.get(cur);
+            }
+            return cur;
+          };
+          const froms = [];
+          for (const s of suggestions) {
+            const nat = s.a.snapshots >= s.b.snapshots ? s.a : s.b;
+            const keepRaw = state.swappedPairs.has(pairKeyOf(s.a, s.b)) ? (nat === s.a ? s.b : s.a) : nat;
+            const dropRaw = keepRaw === s.a ? s.b : s.a;
+            const keepId = resolveKeep(keepRaw.id);
+            const dropId = resolveKeep(dropRaw.id);
+            if (keepId !== dropId && !state.manualMerges.has(dropId)) {
+              state.manualMerges.set(dropId, keepId);
+              froms.push(dropId);
+            }
+          }
+          if (froms.length) state.manualMergeHistory.push({ froms, bulk: true, label: 'all recommendations' });
+          rebuild();
+          return;
+        }
+
+        const swapBtn = e.target.closest('.swap-pair-btn');
+        if (swapBtn) {
+          const k = swapBtn.dataset.pair;
+          if (state.swappedPairs.has(k)) state.swappedPairs.delete(k); else state.swappedPairs.add(k);
+          renderDuplicates(state.model);
+          return;
+        }
+
+        const moreBtn = e.target.closest('.toggle-more-btn');
+        if (moreBtn) {
+          if (moreBtn.dataset.target === 'dup') state.dupExpanded = !state.dupExpanded;
+          renderDuplicates(state.model);
+          return;
+        }
+
+        const undoBtn = e.target.closest('.undo-merge-btn');
+        if (undoBtn) {
+          const entry = state.manualMergeHistory.splice(Number(undoBtn.dataset.index), 1)[0];
+          if (entry) {
+            entry.froms.forEach(f => state.manualMerges.delete(f));
+            rebuild();
+          }
+          return;
+        }
+
+        const ignoreBtn = e.target.closest('.ignore-pair-btn');
+        if (ignoreBtn && ignoreBtn.dataset.pair) {
+          state.ignoredPairs.add(ignoreBtn.dataset.pair);
+          renderDuplicates(state.model);
+          return;
+        }
+
+        const btn = e.target.closest('.merge-btn');
+        if (!btn) return;
+        const parts = btn.dataset.merge.split('|');
+        if (parts.length !== 2) return;
+        state.manualMerges.set(parts[0], parts[1]);
+        state.manualMergeHistory.push({ froms: [parts[0]], label: btn.dataset.label || `${parts[0]} → ${parts[1]}` });
+        rebuild();
+      });
+
+      document.getElementById('stale-topics-report')?.addEventListener('click', (e) => {
+        if (e.target.closest('.toggle-more-btn')) {
+          state.staleExpanded = !state.staleExpanded;
+          renderStaleTopics(state.model);
+          return;
+        }
+        const unStaleBtn = e.target.closest('.un-stale-btn');
+        if (unStaleBtn && unStaleBtn.dataset.topicId) {
+          state.unStaled.add(unStaleBtn.dataset.topicId);
+          rebuild();
+          return;
+        }
+        const resetBtn = e.target.closest('.reset-unstaled-btn');
+        if (resetBtn) {
+          if (resetBtn.dataset.topicId) state.unStaled.delete(resetBtn.dataset.topicId);
+          else state.unStaled.clear();
+          rebuild();
+        }
+      });
+
+      document.getElementById('recommend-topics-btn')?.addEventListener('click', () => {
+        if (!state.model) return;
+        const pool = (state.model.topics || []).filter(t => t.kind === 'profile' && !t.stale);
+        const picks = [];
+        const pickedIds = new Set();
+        const usedClusters = new Set();
+
+        const addPick = (t) => {
+          if (!t || pickedIds.has(t.id) || picks.length >= 5) return false;
+          pickedIds.add(t.id);
+          usedClusters.add(t.cluster.id);
+          picks.push(t.label);
+          return true;
+        };
+
+        // 1. Top 2 strongest established/active anchors from Step 1 data
+        const anchors = [...pool].sort((a, b) =>
+          (b.stability === 'established' ? 1 : 0) - (a.stability === 'established' ? 1 : 0) ||
+          b.latest - a.latest ||
+          b.snapshots - a.snapshots
+        );
+        for (const t of anchors) {
+          if (picks.length >= 2) break;
+          if (!usedClusters.has(t.cluster.id) || anchors.length <= 2) addPick(t);
+        }
+
+        // 2. Top rising-trend topics (momentum)
+        const rising = [...pool]
+          .filter(t => t.delta > 0 && !pickedIds.has(t.id))
+          .sort((a, b) => b.delta - a.delta || b.latest - a.latest);
+        for (const t of rising) {
+          if (picks.length >= 4) break;
+          if (!usedClusters.has(t.cluster.id)) addPick(t);
+        }
+
+        // 3. Round out to 4-5 with highest-scoring remaining topics from distinct clusters
+        for (const t of anchors) {
+          if (picks.length >= 5) break;
+          if (!usedClusters.has(t.cluster.id)) addPick(t);
+        }
+        for (const t of anchors) {
+          if (picks.length >= 4) break;
+          addPick(t);
+        }
+
+        if (picks.length) {
+          document.getElementById('target-topics-input').value = picks.join(', ');
+          refresh();
+        }
+      });
+
+      document.getElementById('target-role-input').addEventListener('input', refresh);
+      document.getElementById('target-topics-input').addEventListener('input', refresh);
+      document.getElementById('target-level-select')?.addEventListener('change', refresh);
+      document.querySelectorAll('input[name="primary-focus"]').forEach(r => {
+        r.addEventListener('change', refresh);
+      });
+
+      document.getElementById('scorecard-dimensions').addEventListener('click', (e) => {
+        const btn = e.target.closest('.score-btn');
+        if (!btn) return;
+        const dim = btn.dataset.dim;
+        const val = Number(btn.dataset.val);
+        dimensionScores[dim] = val;
+        renderScorecard();
+        updateEvaluatorPrompt({ targetRole: goal.role || 'your target role', pillars: state.pillars || [] });
+      });
+
+      document.getElementById('raw-idea-input').addEventListener('input', () => {
+        updateEvaluatorPrompt({ targetRole: goal.role || 'your target role', pillars: state.pillars || [] });
+      });
+
+      function wireCopyButton(btnId, textareaId, defaultLabel, statusEl) {
+        const btn = document.getElementById(btnId);
+        const ta = document.getElementById(textareaId);
+
+        function announceCopied() {
+          btn.textContent = 'Copied!';
+          if (statusEl) statusEl.textContent = `${defaultLabel.replace(/^Copy /, '')} copied to clipboard.`;
+          setTimeout(() => {
+            btn.textContent = defaultLabel;
+            if (statusEl) statusEl.textContent = '';
+          }, 2000);
+        }
+
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(ta.value);
+            announceCopied();
+          } catch (err) {
+            ta.select();
+            document.execCommand('copy');
+            announceCopied();
+          }
+        });
+      }
+
+      function renderSharePreview() {
+        if (!state.model || !state.view) return;
+        const canvas = document.getElementById('share-preview-canvas');
+        if (!canvas) return;
+        const W = 1200;
+        const H = 1200;
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        /* Background */
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, W, H);
+
+        /* Subtle top accent bar */
+        const grad = ctx.createLinearGradient(0, 0, W, 0);
+        grad.addColorStop(0, '#06b6d4');
+        grad.addColorStop(1, '#3b82f6');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, 10);
+
+        const pad = 72;
+        const roundRect = (x, y, w, h, r, fill, stroke) => {
+          ctx.beginPath();
+          ctx.roundRect(x, y, w, h, r);
+          if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+          if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+        };
+
+        /* Eyebrow + Title */
+        ctx.fillStyle = '#22d3ee';
+        ctx.font = '600 20px Inter, system-ui, sans-serif';
+        const dates = state.model.dates || [];
+        const span = dates.length > 1 ? `${dates[0]} → ${dates[dates.length - 1]}` : (dates[0] || 'Snapshot');
+        ctx.fillText(`LINKEDIN CREDIBILITY SNAPSHOT · ${span}`, pad, 82);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 44px Poppins, Inter, system-ui, sans-serif';
+        ctx.fillText('What LinkedIn Thinks I Know', pad, 138);
+
+        /* Top 3 KPI cards */
+        const tier = state.model.profile.find(p => p.signal === 'tier');
+        const niches = state.view.all
+          .filter(t => !t.unscored && t.kind === 'profile')
+          .sort((a, b) => (b.nicheTotal ?? b.latest * 5) - (a.nicheTotal ?? a.latest * 5) || b.snapshots - a.snapshots);
+        const topNiche = niches[0];
+        const broad = state.view.all
+          .filter(t => !t.unscored && t.kind === 'ambient')
+          .sort((a, b) => b.latest - a.latest || b.snapshots - a.snapshots);
+        const topBroad = broad[0];
+
+        const topNicheScore20 = topNiche ? (topNiche.nicheTotal != null ? Math.round(topNiche.nicheTotal) : Math.round(topNiche.latest * 5)) : null;
+        const kpis = [
+          {
+            label: 'NOTABILITY TIER',
+            val: tier ? `${tier.latest} / 4` : '—',
+            sub: tier && tier.delta > 0 ? `Up +${tier.delta} since ${tier.firstDate}` : '10 dimensions rolled up'
+          },
+          {
+            label: 'STRONGEST EXPERTISE',
+            val: topNicheScore20 != null ? `${topNicheScore20} / 20` : '—',
+            sub: topNiche ? (topNiche.label.length > 26 ? topNiche.label.slice(0, 24) + '…' : topNiche.label) : 'No niche scored'
+          },
+          {
+            label: 'TOP KNOWN FOR (1–4)',
+            val: topBroad ? `${topBroad.latest.toFixed(2)} / 4` : `${niches.length} niche`,
+            sub: topBroad ? (topBroad.label.length > 26 ? topBroad.label.slice(0, 24) + '…' : topBroad.label) : `${broad.length} broad categories`
+          }
+        ];
+
+        const cardW = (W - pad * 2 - 32) / 3;
+        kpis.forEach((k, idx) => {
+          const x = pad + idx * (cardW + 16);
+          roundRect(x, 176, cardW, 130, 16, '#1e293b', '#334155');
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '600 15px Inter, system-ui, sans-serif';
+          ctx.fillText(k.label, x + 24, 210);
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '700 36px Poppins, Inter, system-ui, sans-serif';
+          ctx.fillText(k.val, x + 24, 256);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '400 17px Inter, system-ui, sans-serif';
+          ctx.fillText(k.sub, x + 24, 288);
+        });
+
+        /* Middle card: Top 6 Niche Expertise (5–20 scale, 20-segment bars) */
+        roundRect(pad, 334, W - pad * 2, 386, 18, '#1e293b', '#334155');
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 24px Poppins, Inter, system-ui, sans-serif';
+        ctx.fillText('Areas Named as My Expertise (5–20 Scale)', pad + 28, 380);
+
+        const topSix = niches.slice(0, 6);
+        topSix.forEach((t, i) => {
+          const y = 432 + i * 48;
+          ctx.fillStyle = '#64748b';
+          ctx.font = '600 15px ui-monospace, monospace';
+          ctx.fillText(String(i + 1).padStart(2, '0'), pad + 28, y);
+
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '500 19px Inter, system-ui, sans-serif';
+          const label = t.label.length > 36 ? t.label.slice(0, 34) + '…' : t.label;
+          ctx.fillText(label, pad + 66, y);
+
+          const score20 = t.nicheTotal != null ? Math.round(t.nicheTotal) : Math.round(t.latest * 5);
+          const segX = pad + 510;
+          for (let s = 0; s < 20; s++) {
+            const fill = s < score20 ? '#22d3ee' : '#0f172a';
+            roundRect(segX + s * 17, y - 14, 12, 16, 3, fill, null);
+          }
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '600 19px ui-monospace, monospace';
+          ctx.fillText(`${score20}/20`, segX + 20 * 17 + 18, y);
+        });
+
+        /* Bottom card: All 10 Notability Dimensions (0–5 scale, 5-segment bars) */
+        roundRect(pad, 748, W - pad * 2, 338, 18, '#1e293b', '#334155');
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 24px Poppins, Inter, system-ui, sans-serif';
+        ctx.fillText('Notability Dimensions (0–5 Scale)', pad + 28, 794);
+
+        const sigs = state.model.profile
+          .filter(p => p.signal !== 'tier' && p.signal !== 'aggregated')
+          .sort((a, b) => b.latest - a.latest)
+          .slice(0, 10);
+
+        sigs.forEach((s, i) => {
+          const col = i % 2;
+          const row = Math.floor(i / 2);
+          const x = pad + 28 + col * 505;
+          const y = 844 + row * 48;
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '500 18px Inter, system-ui, sans-serif';
+          ctx.fillText(s.label, x, y);
+
+          const bx = x + 250;
+          for (let b = 0; b < 5; b++) {
+            const fill = b < s.latest ? '#38bdf8' : '#0f172a';
+            roundRect(bx + b * 24, y - 14, 18, 15, 3, fill, null);
+          }
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '600 18px ui-monospace, monospace';
+          ctx.fillText(`${s.latest}/${s.max}`, bx + 130, y);
+        });
+
+        /* Footer */
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 17px Inter, system-ui, sans-serif';
+        ctx.fillText('100% private, runs in-browser · Decode your own LinkedIn CSV:', pad, 1128);
+        ctx.fillStyle = '#22d3ee';
+        ctx.font = '600 18px Inter, system-ui, sans-serif';
+        ctx.fillText('carriemdesigns.com/projects/project-linkedin-credibility/linkedin-credibility-decoder.html', pad, 1158);
+
+        const topNames = broad.slice(0, 3).map(t => t.label).join(', ');
+        const shareLines = [
+          '@LinkedIn is quietly scoring what you’re credible for—and you can actually download the receipts.',
+          '',
+          'I just pulled my raw "Inferred Credibility Scores.csv" from my LinkedIn data archive and ran it through a browser-only decoder:',
+          '',
+          `→ Notability Tier: ${tier ? `${tier.latest} / 4` : '—'} (pulled from 10 on- & off-platform signals)`,
+          `→ #1 Expertise: ${topNiche ? `${topNiche.label} (${topNicheScore20}/20)` : '—'}`,
+          topNames ? `→ Known for: ${topNames}` : null,
+          '',
+          'Wildest part: you can actually see what LinkedIn thinks you know vs. what you WANT to be known for.',
+          '',
+          'Curious what yours says? Drop your most surprising topic below 👇',
+          '',
+          'Built privately in-browser (zero data leaves your device) by @Carrie Mah (https://linkedin.com/in/carriemah), founder of @Carrie M Designs (https://carriemdesigns.com?utm_source=carriemdesigns) — an experience design agency helping teams in complex, regulated industries design B2B platforms, product strategies, and AI workflows.',
+          '',
+          'Try yours:',
+          'https://carriemdesigns.com/projects/project-linkedin-credibility/linkedin-credibility-decoder.html?utm_source=carriemdesigns'
+        ].filter(v => v !== null);
+
+        const previewTa = document.getElementById('share-post-preview');
+        const postBtn = document.getElementById('open-linkedin-post-btn');
+        if (previewTa) previewTa.value = shareLines.join('\n');
+        if (postBtn && previewTa) {
+          postBtn.href = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(previewTa.value)}`;
+        }
+      }
+
+      document.getElementById('share-post-preview')?.addEventListener('input', (e) => {
+        const postBtn = document.getElementById('open-linkedin-post-btn');
+        if (postBtn) {
+          postBtn.href = `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(e.target.value)}`;
+        }
+      });
+
+      document.getElementById('export-linkedin-btn')?.addEventListener('click', () => {
+        const canvas = document.getElementById('share-preview-canvas');
+        if (!canvas) return;
+        const link = document.createElement('a');
+        link.download = 'linkedin-credibility-snapshot.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        const statusEl = document.getElementById('export-status');
+        if (statusEl) statusEl.textContent = 'Downloaded linkedin-credibility-snapshot.png — attach it to your LinkedIn post and re-type all @tags (like @LinkedIn, @Carrie Mah and @Carrie M Designs) to trigger the live tags.';
+      });
+
+      const copyStatus = document.getElementById('copy-status');
+      wireCopyButton('copy-share-post-btn', 'share-post-preview', 'Copy post text', copyStatus);
+      wireCopyButton('copy-positioning-btn', 'positioning-prompt-output', 'Copy positioning prompt', copyStatus);
+      wireCopyButton('copy-evaluator-btn', 'evaluator-prompt-output', 'Copy evaluator prompt', copyStatus);
+      wireCopyButton('copy-headline-btn', 'headline-draft-input', 'Copy Headline', copyStatus);
+      wireCopyButton('copy-about-btn', 'about-draft-input', 'Copy About', copyStatus);
+      document.getElementById('headline-draft-input')?.addEventListener('input', updateHeadlineCounter);
+
+      /* Step sub-nav: highlight the section currently in view */
+      (function () {
+        const links = [...document.querySelectorAll('.step-subnav__link')];
+        const sections = links.map(l => document.querySelector(l.getAttribute('href'))).filter(Boolean);
+        const setActive = (id) => links.forEach(l => {
+          const on = l.getAttribute('href') === '#' + id;
+          l.classList.toggle('is-active', on);
+          if (on) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current');
+        });
+        links.forEach(l => l.addEventListener('click', () => setActive(l.getAttribute('href').slice(1))));
+        const onScroll = () => {
+          const y = window.scrollY + 160;
+          let current = sections[0];
+          for (const sec of sections) if (sec.offsetTop <= y) current = sec;
+          if (current) setActive(current.id);
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+      })();
+
+      renderScorecard();
+      readGoal();
+      loadCsv(SAMPLE_CSV, 'Steve Aoki sample (Nov 2026)');
+    })();
+  </script>
+</body>
+</html>
