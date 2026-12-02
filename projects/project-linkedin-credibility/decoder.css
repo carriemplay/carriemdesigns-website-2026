@@ -605,16 +605,6 @@
   color: var(--tool-ink);
 }
 
-.outlier-callout {
-  padding: var(--space-2);
-  background-color: var(--tool-surface-sunken);
-  border: 1px solid var(--tool-border);
-  border-radius: var(--tool-radius-sm);
-  font-size: var(--text-xs);
-  line-height: var(--leading-relaxed);
-  color: var(--tool-ink-secondary);
-}
-
 /* --------------------------------------------------------------------------
    7. Step 03: positioning
    -------------------------------------------------------------------------- */
@@ -773,6 +763,69 @@
   font-size: var(--text-sm);
   line-height: var(--leading-relaxed);
   color: var(--tool-ink-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   8b. Disclosure (collapsible explainer / stale-topic panels)
+   -------------------------------------------------------------------------- */
+.disclosure {
+  background-color: var(--tool-surface);
+  border: 1px solid var(--tool-border);
+  border-radius: var(--tool-radius-lg);
+  box-shadow: var(--tool-shadow);
+  padding: 0 var(--space-3);
+}
+
+.disclosure__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1-5);
+  padding: var(--space-2) 0;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--tool-ink);
+  cursor: pointer;
+  list-style: none;
+}
+
+.disclosure__summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure__summary::marker {
+  content: "";
+}
+
+.disclosure__summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-right: 2px solid var(--tool-ink-muted);
+  border-bottom: 2px solid var(--tool-ink-muted);
+  transform: rotate(45deg);
+  transition: transform var(--transition-fast), margin-top var(--transition-fast);
+}
+
+.disclosure[open] > .disclosure__summary {
+  border-bottom: 1px solid var(--tool-border);
+}
+
+.disclosure[open] > .disclosure__summary::after {
+  margin-top: 2px;
+  transform: rotate(-135deg);
+}
+
+/* The inner card supplies the content; the disclosure supplies the frame. */
+.disclosure > .dash-card {
+  padding: var(--space-3) 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background-color: transparent;
 }
 
 /* --------------------------------------------------------------------------

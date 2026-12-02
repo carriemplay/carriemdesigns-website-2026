@@ -1,0 +1,294 @@
+---
+name: linkedin-credibility-model
+description: >-
+  Data model and scoring rules for LinkedIn "Inferred Credibility Scores.csv" — long-format schema, topic
+  canonicalisation, cluster rules, evidence strength and goal-gap priority. Use when parsing, merging,
+  ranking, visualising or explaining credibility scores, or when changing
+  projects/project-linkedin-credibility/linkedin-credibility-decoder.html.
+---
+
+# LinkedIn Credibility Scores — data model
+
+Source of truth: `projects/project-linkedin-credibility/`.
+- `linkedin-credibility-decoder.html` — browser-only tool (no backend, no network, no storage).
+- `sample-scores.txt` — written schema spec with worked examples. Keep it in sync with the code.
+
+---
+
+## 1. What the raw export actually is
+
+```
+ScoreType, Topic, Category, Range, 2026-11-26, 2026-11-23, … (59 date columns)
+Knowledge, Game Product Strategy, Validation and influence, 1-4 (integer), , ,3, , …
+Notability, , Honors, 0-5 (integer), ,2, ,2, …
+```
+
+Four defects, all of which the model must correct — none are display bugs:
+
+| Defect | Consequence |
+| :--- | :--- |
+| **Wide + sparse** — columns E..BK are snapshot dates, most cells blank | No row has the same shape; nothing sorts |
+| **Label drift** — LinkedIn regenerates topic labels per export | One topic appears as 2–5 topics; renames look like new topics |
+| **Notability has no topic** — column B is empty | Renders "untitled" in any viewer |
+| **No target** — a score is meaningless alone | Cannot tell whether 1.09 is a problem |
+
+Verified on a real export: 167 raw labels, of which 31 profile topics appeared on **exactly one**
+snapshot — i.e. most "topics" were one-off labels, not tracked signals.
+
+---
+
+## 2. Target schema (long format)
+
+One measurement per row. The tool accepts this **and** the raw wide export, auto-detected.
+
+```
+snapshot_date, subject_type, subject_id, subject_label, signal_key, value, scale
+```
+
+- `subject_type` — `profile` (person-level) or `topic`.
+- `subject_id` — stable slug, never changes. This is the field that fixes duplicate topics.
+- `subject_label` — display label, free to change. Labels are aliases of an id.
+- `signal_key` — snake_case; normalise every incoming spelling through `canonicalSignal()`.
+
+**Topic signals** (1–4): `role_scope`, `tenure`, `content_output`, `education`, `validation`,
+plus `topic_normalized` for topics that have no human signals.
+
+**Profile signals**: `tier` (1–4), `aggregated` (0–5), and 0–5 criteria — `honors`, `event_speaker`,
+`media_recognition`, `institutional_credibility`, `academic_contributions`, `public_reach`,
+`thought_leadership`, `visibility`, `organizational_influence`.
+
+### The comparability trick
+A topic's credibility score = **mean of the five human signals present on that date**, which lands on the
+same 1–4 scale as `topic_normalized`. Both topic families then become one sortable column. Do not mix
+`topic_score` (raw z-like, −5..+3) into that scale.
+
+### profile vs ambient
+A topic is `kind: 'profile'` if it has any human signal, else `'ambient'`. Profile topics are "what you are
+known for"; ambient topics are background tags. Rank profile first, hide ambient by default, reveal with
+the "show all" toggle. On a real export this is 34 profile vs 116 ambient — without the split, the
+background tags drown the answer.
+
+---
+
+## 3. Canonicalisation (the duplicate fix)
+
+`mergeTopics(rawTopics, manualMerges)` — union-find over three passes:
+
+1. **Exact normalised identity.** `normLabel()`: lowercase → `&`→`and` → `[-_/]`→space → strip
+   non-alphanumerics → drop stopwords (`and, for, the, a, an, of, in, to, with, your, my`) → collapse
+   whitespace. Catches `Front-End` vs `Front-end`.
+2. **Manual merges** the reader accepted from the suggestion list (`state.manualMerges`, in memory only).
+3. **IDF-weighted Jaccard**, with a *tighter* threshold across cluster boundaries than inside one:
+
+```js
+weight(tok) = log((N + 1) / (df(tok) + 1)) + 0.1   // df = #topics containing tok
+similarity  = Σ weight(shared) / Σ weight(union)
+```
+
+| Same cluster | Different cluster |
+| :--- | :--- |
+| auto-merge **≥ 0.48** | auto-merge **≥ 0.65** |
+| suggestion **≥ 0.32** | suggestion **≥ 0.45** |
+
+Cross-cluster pairs are allowed to merge (a label can land in the wrong bucket), but they need much more
+lexical evidence to do it. Rare words (`regulated`, `wcag`, `native`, `designops`) dominate the score;
+words every topic shares (`design`, `strategy`, `leadership`) contribute almost nothing. Light stemming
+strips a trailing `s` (`workflows`→`workflow`) except after `ss`/`us`/`is`.
+
+Below the auto-merge threshold a pair becomes a **suggestion, not a merge** — the "Duplicate Label Check"
+card lists it with three actions: **Combine** (merge, keeping the higher-scoring label), **Swap** (merge,
+keeping the other label), and **Keep separate** (record the decision). A bulk "Use your recommendations
+(n)" button applies every pending suggestion at once. Guessing is worse than asking.
+
+Calibration from real data:
+
+| Pair | Result |
+| :--- | :--- |
+| `AI-Native UX Workflows` ~ `AI-Native Workflow Design` | merges |
+| `UX Design for Regulated Industries` ~ `…Regulated Markets` | merges |
+| `Product Design Leadership` ~ `B2B Product Design Leadership` | merges (cross-cluster, high score) |
+| `Product Design Leadership` ~ `Product Design & UX Strategy` | **stays separate** (correct — different ideas) |
+| `Design Operations (DesignOps)` ~ `Design Operations & Team Management` | suggestion, not merge |
+
+Canonical label = member with the most snapshots (tie → longest). Merged points on the same date are
+averaged; signals are shallow-merged.
+
+> **Verify thresholds before quoting them.** They have been tuned more than once. Grep the source:
+> `grep -n 'score >= 0' linkedin-credibility-decoder.html`
+
+---
+
+## 4. Cluster rules
+
+Ordered, **first match wins**, tested against `normLabel(label)`. Order matters: `b2b` before
+`leadership` so "B2B Product Design Leadership" lands in B2B, and `regulated` before `health`.
+
+```
+ai → regulated → b2b → systems → craft → engineering → leadership → teaching → strategy → product → creative → other
+```
+
+Current labels: AI-Native Practice, Regulated & Compliance, B2B & Platform, Systems & Service Design,
+Research/A11y & Craft, Engineering & Web, Design Leadership & Ops, Facilitation & Teaching,
+Product & UX Strategy, Product & UX Craft, Creative & Brand, Background Knowledge.
+
+Clusters are a display aid, not ground truth — they reduce 150 rows to ~10 bars. A few assignments are
+approximate (`Thought Leadership` → Design Leadership & Ops via the word "leadership").
+
+---
+
+## 5. Evidence strength and staleness
+
+`snapshots = number of distinct dates with a value`
+
+| Snapshots | `stability` | Chip label | Confidence multiplier |
+| :--- | :--- | :--- | :--- |
+| 0 | `unscored` | "no signal" | 1.4 (biggest gap: you want it, there is no signal) |
+| 1 | `provisional` | "Seen once" | 0.6 if a goal target, else 0.2 |
+| 2–4 | `emerging` | "Seen 2–4 exports" | 0.85 |
+| 5+ | `established` | "Seen 5+ exports" | 1.0 |
+
+Chips show the human phrase from `stabilityShort`, never the raw enum. This is what stops a rename from
+masquerading as growth, and stops a one-off tag from outranking a proven strength.
+
+**Staleness.** Once the file has ≥ 4 snapshot dates, a topic is `stale` when its `latestDate` is not among
+the **last 3** dates. Stale topics are hidden from the action list and gap table by default, carry
+`recency = 0.35` in priority, and surface in a separate `<details class="disclosure">` "Stale / Legacy
+Topics" panel where the reader can un-stale them individually (`state.unStaled`). Do not silently drop
+them — a dormant strength is different from a wrong one.
+
+`nicheTotal` = sum of the five human signals (max 20), shown next to the strongest topic in the KPI strip.
+It answers "how deep is my best niche", which a mean hides.
+
+---
+
+## 6. Goal model and priority
+
+```js
+// gap: unscored topics are measured from the floor of the scale
+gap = t.unscored ? targetLevel - 1 : max(0, targetLevel - t.latest)
+
+// weight: how much this topic matters given the focus
+weight = pivot:   isTarget ? 2   : (latest >= 3.2 ? 0.25 : 0.35)
+         deepen:  isTarget ? 1.5 : (latest >= 3.0 ? 1.00 : 0.15)
+         elevate: isTarget ? 1.5 : (latest >= 2.8 ? 0.75 : 0.35)
+
+// confidence: how much evidence backs it
+confidence = unscored    ? 1.4
+           : provisional ? (isTarget ? 0.6 : 0.2)
+           : emerging    ? 0.85
+           : 1
+
+recency  = t.stale ? 0.35 : 1
+priority = gap × weight × confidence × recency
+```
+
+The `pivot` weights encode the actual strategy: a legacy topic you already score well on is worth almost
+nothing to grow (0.25) — reference it, don't feed it. A goal target is worth 2×. A `provisional` non-target
+is nearly worthless (0.2) because one snapshot is not evidence.
+
+Target levels offered: **3.0 Credible / 3.5 Recognized / 3.8 Go-to**. Default 3.5.
+
+**Target resolution** (`applyGoal`), in order: exact normalised id → substring either direction →
+`TARGET_ALIASES` token bridge (`artificial intelligence` → `ai`, `user experience` → `ux`), picking the
+highest-scoring candidate. Unresolved targets become synthetic `unscored` topics — which is the correct
+answer, not an error: "you want to be known for Voice AI and LinkedIn has no signal for it" is the
+largest actionable gap in the file.
+
+**Next move** = `TOPIC_LEVERS[weakestSignal]` where weakest = lowest of the five human signals on the
+latest date. One lever per signal, e.g. `validation` → "Get one third-party receipt: a podcast quote, a
+guest workshop, or a conference slot." Profile signals get their own `PROFILE_LEVERS` map.
+
+> Weights and thresholds are the tunable part of the model. If you change them, update this table **and**
+> the calibration notes in `sample-scores.txt`.
+
+---
+
+## 7. Invariants
+
+1. Every rendered label passes through `esc()` — labels come from a user-supplied CSV.
+2. Dates are compared as ISO strings and **sorted ascending** before taking first/latest. The original
+   bug was `latest = nonBlank[0]`, which assumed newest-first columns.
+3. `latest`/`first` are per canonical topic, computed after merging, never per raw label.
+4. Both input formats must produce an identical model. Verify after any parser change.
+5. Nothing persists: no `localStorage`, no network, no upload. Manual merges live in memory only.
+
+---
+
+## 8. Verification harness
+
+The tool is one IIFE with no exports, so test it with a DOM stub rather than by clicking.
+
+```bash
+# 1. extract the inline script
+python3 -c "
+import re; s=open('linkedin-credibility-decoder.html',encoding='utf-8').read()
+open('/tmp/inline.js','w').write(re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>',s,re.S)[-1])"
+
+# 2. syntax
+node --check /tmp/inline.js
+```
+
+Then in a Node harness: stub `document.getElementById` (cache fake elements with `innerHTML`,
+`textContent`, `value`, `dataset`, **`style`**, `setAttribute`, `addEventListener`),
+`document.querySelector` for `input[name="primary-focus"]:checked`, plus `window.matchMedia`,
+`localStorage`, `navigator.clipboard`. Pre-seed the input elements with the markup's default values, then
+expose internals by string-replacing the init line **with a multi-line anchor** — a single-line anchor
+will match inside a handler:
+
+```js
+code = code.replace('      renderScorecard();\n      readGoal();',
+                    '      global.__api = { loadCsv, state, goal };\n      renderScorecard();\n      readGoal();');
+```
+
+Load the raw wide CSV and the long-format conversion of the same file and assert both give the same
+`topics.length`, `profile.length` and median.
+
+Two harness traps that cost real time:
+- **`style` and canvas.** Every real element has `.style`, and `renderSharePreview()` needs
+  `canvas.getContext('2d')`. Omit either and you get a `TypeError` that looks like a product bug but is a
+  stub bug.
+- **A stub that auto-creates every id hides missing markup.** To catch "JS references an id the HTML no
+  longer has", build the stub from the ids actually present (`grep '\bid="'`) and return `null` otherwise.
+
+**Visual check** (headless Chrome is at `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`):
+
+```bash
+--headless=new --disable-gpu --virtual-time-budget=5000 --window-size=1440,8600 --screenshot=out.png "file://$PWD/page.html"
+```
+
+Headless follows the OS theme, so to force light mode write a temp copy of the page with
+`: (prefersDark ? 'dark' : 'light')` replaced by `: 'light'`, screenshot it, then delete it.
+
+**Checking JS-populated fields.** `--dump-dom` does **not** serialize `<textarea>.value` or other
+properties, so a correctly filled prompt reads as empty and looks like a crash. Append a probe that copies
+what you care about into the DOM, then read it from the dump:
+
+```html
+<script>
+  window.addEventListener('load', function () {
+    var d = document.createElement('div');
+    d.id = 'probe-out';
+    d.textContent = 'PROBE ' + ['positioning-prompt-output', 'evaluator-prompt-output']
+      .map(function (id) { var el = document.getElementById(id); return id + '=' + (el ? el.value.length : 'MISSING'); })
+      .join(' | ') + ' | errors=' + (window.__errs || []).length;
+    document.body.appendChild(d);
+  });
+  window.__errs = [];
+  window.addEventListener('error', function (e) { window.__errs.push(e.message); });
+</script>
+```
+
+**Structure check:** parse the HTML with `html.parser`, stripping `<script>` bodies first (template
+literals break naive tag matching), and assert an empty tag stack, no duplicate `id`s, and that every
+`getElementById('x')` target exists in the markup.
+
+---
+
+## 9. Known limits — say these out loud rather than hiding them
+
+- The similarity threshold is a heuristic. Distinct ideas that share vocabulary can merge; the merge
+  suggestion list exists to catch the reverse case, not this one.
+- Cluster assignment is regex, so a topic can land in a defensible-but-odd bucket.
+- The five human signals are averaged with equal weight; LinkedIn does not publish its actual formula.
+  Treat every number as directional, never as a grade.
+- A topic seen once is not a trend. The UI must keep saying so.
