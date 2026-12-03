@@ -27,10 +27,20 @@ Knowledge,NFT & Web3 Collectibles,Tenure and experience,1-4 (integer),,,,,3,3
 Knowledge,NFT & Web3 Collectibles,Content and output,1-4 (integer),,,,,3,3
 Knowledge,NFT & Web3 Collectibles,Education and credentials,1-4 (integer),,,,,2,2
 Knowledge,NFT & Web3 Collectibles,Validation and influence,1-4 (integer),,,,,3,3
+Knowledge,Thought Leadership,Role and scope,1-4 (integer),2,2,1,,1,1
+Knowledge,Thought Leadership,Tenure and experience,1-4 (integer),1,1,1,,1,1
+Knowledge,Thought Leadership,Content and output,1-4 (integer),3,3,2,,2,2
+Knowledge,Thought Leadership,Education and credentials,1-4 (integer),1,1,1,,1,1
+Knowledge,Thought Leadership,Validation and influence,1-4 (integer),2,2,1,,1,1
 Knowledge,Electronic Dance Music,Topic normalized score,"1-4 (continuous, 2 decimals)",3.96,3.95,3.95,,3.92,3.90
 Knowledge,Creator Economy & Community,Topic normalized score,"1-4 (continuous, 2 decimals)",2.75,2.70,2.60,,2.10,1.80
 Knowledge,Voice AI & Audio Tools,Topic normalized score,"1-4 (continuous, 2 decimals)",2.20,2.10,,,,,
-Knowledge,NFT & Web3 Collectibles,Topic normalized score,"1-4 (continuous, 2 decimals)",,,,,2.80,2.75`;
+Knowledge,NFT & Web3 Collectibles,Topic normalized score,"1-4 (continuous, 2 decimals)",,,,,2.80,2.75
+Knowledge,Thought Leadership,Topic normalized score,"1-4 (continuous, 2 decimals)",2.20,2.10,1.20,,1.15,1.10
+Knowledge,Music & Live Events,Topic normalized score,"1-4 (continuous, 2 decimals)",3.62,3.60,3.55,,3.40,3.30
+Knowledge,Brand & Business,Topic normalized score,"1-4 (continuous, 2 decimals)",2.45,2.35,2.20,,1.90,1.75
+Knowledge,Creator,Topic normalized score,"1-4 (continuous, 2 decimals)",2.65,2.55,2.40,,2.05,1.90
+Knowledge,AI-Native Practice,Topic normalized score,"1-4 (continuous, 2 decimals)",1.85,1.70,,,,,`;
 
   const root = document.documentElement;
   const themeToggle = document.getElementById('theme-toggle');

@@ -95,6 +95,12 @@ Interactive tools (e.g. `projects/project-linkedin-credibility/`) do **not** use
 `<body class="tool-shell">` scopes a second token set in `decoder.css` and re-maps the shared tokens so
 header, footer, `.pill` and form controls inherit automatically.
 
+**The tool is four files, not one page.** `linkedin-credibility-decoder.html` is the shell (head tags, chrome,
+markup); `decoder.js` holds every model and render function (one `defer`red IIFE — `renderSharePreview()`,
+`shareLines`, the canvas `W`/`H`); `decoder.css` holds the `.tool-shell` token set; `sample-scores.csv` is the
+demo dataset, `fetch`ed at runtime with an inline fallback. Grep the JS, not just the HTML, when hunting for
+anything the tool renders.
+
 ```css
 --tool-bg / --tool-surface / --tool-surface-sunken   /* canvas, card, inset */
 --tool-surface-tint / -strong                        /* aqua washes */
@@ -151,8 +157,9 @@ domain.
 profile the init line loads), so the preview a visitor sees on LinkedIn is the exact artifact the tool
 exports. Regenerate it after any change to `renderSharePreview()` **or to the default profile** — otherwise
 the card, the `og:image:alt` text and the download all diverge. **The `og:image:width`/`height` meta
-must equal the canvas `W`/`H` constants**; they are duplicated in three places (the `<canvas>` attributes,
-the JS constants, the meta tags) and a mismatch silently crops or letterboxes the card.
+must equal the canvas `W`/`H` constants**; the size is duplicated in three places — the `<canvas>`
+attributes in the HTML, the `W`/`H` constants in `decoder.js`, the `og:image:width`/`height` meta — and a
+mismatch silently crops or letterboxes the card.
 
 Serve the repo over HTTP (the canvas must be read same-origin), then drive headless Chrome at the canvas
 size:
@@ -257,20 +264,23 @@ appending a new one.
 | Scoring | `.scorecard-list`, `.scorecard-item`, `.scorecard-item__top`, `.scorecard-item__name`, `.scorecard-item__hint`, `.score-pills`, `.score-btn`, `.verdict-box`, `.verdict-box__score` | `.score-btn` is 32×32 |
 | Chrome | `.theme-toggle`, `.theme-toggle__icon(--sun)`, `.references-list`, `.tier-banner`, `.tier-banner__label`, `.tier-banner__delta`, `.tier-banner__score`, `.compact-grid`, `.compact-row`, `.compact-row__text`, `.compact-item` | |
 
-**Two-way drift check.** Markup without CSS and CSS without markup are both bugs. Run:
+**Two-way drift check.** Markup without CSS and CSS without markup are both bugs. The tool's markup now
+spans the HTML shell **and** the template literals in `decoder.js`, so both files count as "markup":
 
 ```bash
 cd projects/project-linkedin-credibility
 comm -23 \
   <(grep -oE '^\.[a-z0-9_-]+(__[a-z0-9-]+)?(--[a-z0-9-]+)?' decoder.css | sed 's/^\.//' | sort -u) \
-  <(grep -oE '[a-z0-9_-]+(__[a-z0-9-]+)?(--[a-z0-9-]+)?' linkedin-credibility-decoder.html | sort -u)
+  <(cat linkedin-credibility-decoder.html decoder.js \
+    | grep -oE '[a-z0-9_-]+(__[a-z0-9-]+)?(--[a-z0-9-]+)?' | sort -u)
 ```
 
 Reading the output:
 - **True positives** are real dead CSS (e.g. `.body-copy`, `.form-select` after the Step 3 refactor).
-- **False positives** are modifiers interpolated in JS — `chip--${t.stability}` only ever appears in the
-  markup as `chip--`, so `chip--provisional` / `--emerging` / `--established` are always reported. Confirm
-  by reading the render function.
+- **False positives** are modifiers interpolated in JS — `chip--${t.stability}` only ever appears as
+  `chip--`, so `chip--provisional` / `--emerging` / `--established` are always reported. Confirm by reading
+  the render function. Grepping only the HTML made every JS-rendered class look dead, which is why
+  `decoder.js` is in the pipeline.
 - `__`/`--` fragments written as shorthand inside this skill (`` `--1x1` ``, `` `--tenet` ``) are BEM
   modifiers, not tokens.
 
@@ -590,6 +600,13 @@ Umami would boot and send a pageview before any guard could run. Never drop `typ
 **New page:** copy both lines from `index.html`, in that order, keeping the website id verbatim. Partials
 (`header.html`, `footer.html`) carry neither — scripts injected via `innerHTML` never execute.
 
+**`portfolio.html` is the deliberate exception.** It loads `assets/js/analytics.js` but carries **no**
+gated Umami tag: it is the NDA deck, and its CSP is `script-src 'self'` (§6.1), so `cloud.umami.is`
+could never load there anyway. `loadUmami()` finds no inert tag and returns early — the bridge is inert,
+zero requests, no CSP violation. `scripts/check-leaks.mjs:59` whitelists it via
+`UMAMI_TAG_EXEMPT_PAGES`. Do not "fix" this by adding the tag: that needs a `script-src` change and
+would send a pageview from the gated deck.
+
 **Tagging.** Put `data-analytics="snake_case_label"` on the control, plus optional
 `data-analytics-status="success|fail"`. For an outcome a click cannot know (the portfolio unlock result),
 dispatch from `script.js`:
@@ -631,10 +648,12 @@ the repo instead — same page, same CSS, same `script.js`, synthetic payload:
    `portfolio.css`, `script.js`, `assets/favicon.png`, `assets/logo.png`, `assets/js/analytics.js`, and a
    stub `assets/data/media-optimized.json` (`{"images":{},"videos":{}}`).
 2. Write a `decks.html` with the structure the deck expects:
-   `<article class="gated-presentation">` → `<div class="slide-track">` →
+   `article.gated-presentation` → `div.slide-track` →
    `<section class="deck-slide" data-slide-label="…">` → `.slide-card` holding `.slide-eyebrow` /
    `.slide-headline` / `.slide-body`. Four decks × five slides is enough; put a duration on some eyebrows
    to exercise the timeline split.
+   Spell that wrapper as a CSS selector, never as the raw opening tag: `check-leaks.mjs` matches the tag
+   literal in any staged file, and this skill is a staged file.
 3. Encrypt it into the harness `assets/data/slides.enc.json` with the envelope `script.js` expects:
    `{ v: 1, kdf: 'PBKDF2-SHA256', iter: 600000, salt, iv, ct }` (base64; AES-256-GCM with the auth tag
    appended to the ciphertext). **Keep that generator in the scratch dir** — `scripts/encrypt-slides.mjs`
@@ -709,8 +728,8 @@ For a CTA that sits inside a padded flex column, do not invent an arbitrary marg
 
 - **Apostrophes are straight (`'`), not curly (`’`).** The six prose pages (`index`, `about`, `projects`,
   `contact`, `portfolio`, `resume/resume`) contain **45 straight and 0 curly**. The only curly apostrophes in
-  the repo are 2 inside `linkedin-credibility-decoder.html`. Write `Alberta's`, not `Alberta’s`. Do not
-  introduce `’` without converting every prose page in the same change.
+  the repo are 2 inside `projects/project-linkedin-credibility/decoder.js` (the generated share text). Write
+  `Alberta's`, not `Alberta’s`. Do not introduce `’` without converting every prose page in the same change.
 - **CTAs are sentence case:** "Learn more about me", not "learn more about me".
 - **User-facing copy uses the short domain.** The LinkedIn tool is `linkedin.carriemdesigns.com`, never
   `carriemdesigns.com/projects/project-linkedin-credibility/linkedin-credibility-decoder.html`. That long
@@ -821,8 +840,12 @@ fails immediately.
 **`FORBIDDEN_SLIDE_PATTERNS` must contain structural deck markers only.**
 
 ```js
-const FORBIDDEN_SLIDE_PATTERNS = ['<article class="gated-presentation"', 'deck-01-title'];
+// contents elided on purpose — read the constant in scripts/check-leaks.mjs
+const FORBIDDEN_SLIDE_PATTERNS = [ /* structural deck markers only */ ];
 ```
+
+> Do not paste that array back into this skill: it is a staged file and the checker scans staged files, so
+> quoting the literals here trips the very gate they document.
 
 **Never add a case-study title to this list.** The public marketing pages and the resume legitimately
 name the same projects, so a prose pattern matches `index.html` / `resume/resume.html` and makes the
@@ -848,8 +871,16 @@ Note `\balway\b` does **not** match "Always" (no word boundary between `y` and `
 ### 9.3 Git hygiene
 
 `.gitignore` covers `.references/`, `.DS_Store`, `.env*`, `private-portfolio/`, `decks.html`,
-`*.enc.txt` and `*.map`. The plaintext deck source is gitignored by design — never commit it, and
-never edit `assets/data/slides.enc.json` directly (§3.3).
+`*.enc.txt` and `*.map`, plus the agent/build artifacts `reports/`, `.agents/skills/pi-swarm-runs/` and
+`.tmp-og/`. The plaintext deck source is gitignored by design — never commit it, and never edit
+`assets/data/slides.enc.json` directly (§3.3).
+
+**`reports/` is never committed.** GitHub Pages publishes the whole branch (`.nojekyll` + `CNAME`), so
+anything committed is fetchable at `carriemdesigns.com/<path>`. Agent reports quote internals —
+`sessionStorage['carriemah_portfolio_session_password']`, NDA deck mechanics, the CSP hash recipe — so
+they stay local. The durable record is the board's `findings_summary` / `board.jsonl`; the report is only
+a rendering of it. Same reasoning for `.tmp-og/` (recreated by the OG script) and
+`.agents/skills/pi-swarm-runs/` (harness run logs).
 
 **gitignore does not untrack.** `.DS_Store` and `assets/.DS_Store` were committed before the rule
 existed and stay tracked until removed from the index:
@@ -917,6 +948,8 @@ review `git diff` per file.
 - [ ] `node scripts/check-leaks.mjs` run **after** `git add` — it only sees staged files (§9.1).
 - [ ] No case-study **title** in `FORBIDDEN_SLIDE_PATTERNS` — only structural deck markers (§9.1).
 - [ ] Copy gate `grep -rniE "eprivacy|\balway\b"` is empty (§9.2).
+- [ ] Nothing under `reports/`, `.tmp-og/` or `.agents/skills/pi-swarm-runs/` is staged — those are local
+      artifacts, and GitHub Pages would publish them (§9.3).
 - [ ] No dead CSS rules.
 - [ ] New page: the gated Umami tag sits immediately before `assets/js/analytics.js` in `<head>`, with
       `type="text/plain"` and `data-umami-gated` intact (§6.2).

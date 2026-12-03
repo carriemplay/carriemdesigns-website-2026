@@ -19,6 +19,18 @@ Source of truth: `projects/project-linkedin-credibility/`.
 - `sample-scores.csv` — the demo dataset (`SAMPLE_CSV_URL`, with `FALLBACK_SAMPLE_CSV` inlined in
   `decoder.js`). It is *data*, not a spec; if you change the sample, change both copies.
 
+  It carries **4 Broad Category themes** as `Topic normalized score` rows *only* — `Music & Live Events`,
+  `Brand & Business`, `Creator`, `AI-Native Practice` — plus 10 niche topics with the five human signals.
+  The asymmetry is the point: a topic with a normalized score and **no** `CRED_SIGNALS` row is
+  `kind: 'ambient'` (`hasCred`, `decoder.js:560`), which is what fills the card's `TOP BROAD CATEGORY`
+  slot. Give a broad theme signal rows and it silently becomes a niche topic; drop its normalized row and
+  the topic disappears entirely. The sample had **zero** broad rows for a while after the `.txt`→`.csv`
+  rewrite and the card read `8 niche · 0 broad tags`, which looks like a bug but was missing data.
+
+  Niche angles hang off the themes (`Voice AI & Audio Tools` → AI-Native Practice,
+  `Creator Economy & Community` → Creator, `Thought Leadership` → Brand & Business, the EDM/touring topics
+  → Music & Live Events). Keep new topics inside those four buckets so the cluster rollup stays legible.
+
 ---
 
 ## 1. What the raw export actually is
@@ -120,14 +132,14 @@ Canonical label = member with the most snapshots (tie → longest). Merged point
 averaged; signals are shallow-merged.
 
 > **Verify thresholds before quoting them.** They have been tuned more than once. Grep the source:
-> `grep -n 'score >= 0' linkedin-credibility-decoder.html`
+> `grep -n 'score >= 0' projects/project-linkedin-credibility/decoder.js`
 
 ---
 
 ## 4. Cluster rules
 
-Ordered, **first match wins**, tested against `normLabel(label)` (`CLUSTER_RULES` in
-`linkedin-credibility-decoder.html`). Order matters: `ai` first so "AI Native …" never falls through to
+Ordered, **first match wins**, tested against `normLabel(label)` (`CLUSTER_RULES` in `decoder.js`).
+Order matters: `ai` first so "AI Native …" never falls through to
 `craft` / `strategy`; `music` before `creative` because `edm` / `audio` / `live events` would otherwise hit
 `creative`'s `media`; `regulated` before `b2b` and `health`; `b2b` before `leadership` so "B2B Product
 Design Leadership" lands in B2B.
@@ -230,7 +242,7 @@ guest workshop, or a conference slot." Profile signals get their own `PROFILE_LE
 
 ### 7.1 Public URL and exported artifacts
 
-The tool is published at `https://linkedin.carriemdesigns.com/` while the file stays at
+The tool is published at `https://linkedin.carriemdesigns.com/` while the page stays at
 `projects/project-linkedin-credibility/linkedin-credibility-decoder.html`. The short domain is a host or
 redirect, not a move, so the long path still works — which is exactly why it silently leaks back in. Two
 things a visitor takes away name the URL, and both must show the short domain:
@@ -276,8 +288,8 @@ internals by string-replacing the init line **with a multi-line anchor** — a s
 inside a handler:
 
 ```js
-code = code.replace('      renderScorecard();\n      readGoal();',
-                    '      global.__api = { loadCsv, state, goal };\n      renderScorecard();\n      readGoal();');
+code = code.replace('  renderScorecard();\n  readGoal();',
+                    '  global.__api = { loadCsv, state, goal };\n  renderScorecard();\n  readGoal();');
 ```
 
 Load the raw wide CSV and the long-format conversion of the same file and assert both give the same
@@ -295,6 +307,11 @@ Two harness traps that cost real time:
 ```bash
 --headless=new --disable-gpu --virtual-time-budget=5000 --window-size=1440,8600 --screenshot=out.png "file://$PWD/page.html"
 ```
+
+**Serve the tool over HTTP, not `file://`.** Since the demo dataset moved to `sample-scores.csv` and is
+loaded with `fetch(SAMPLE_CSV_URL)`, a `file://` capture silently falls back to the shorter
+`FALLBACK_SAMPLE_CSV` — fewer topics, no Broad Category rows — so the screenshot looks like a model bug
+that isn't one. Use `python3 -m http.server` and hit `http://localhost:<port>/…`.
 
 Headless follows the OS theme, so to force light mode write a temp copy of the page with
 `: (prefersDark ? 'dark' : 'light')` replaced by `: 'light'`, screenshot it, then delete it.
