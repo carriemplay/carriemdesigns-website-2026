@@ -8,6 +8,25 @@
   <meta name="theme-color" content="#0b0d10" media="(prefers-color-scheme: dark)">
   <title>LinkedIn Credibility Analyzer &amp; Content Prioritizer — Carrie Mah</title>
   <meta name="description" content="Browser-only LinkedIn Inferred Credibility Scores analyzer, positioning gap mapper, and 9-5 friendly 30-point idea rubric.">
+  <!-- Canonical + social unfurl. This tool is the canonical home of the short
+       domain, so shares should point at linkedin.carriemdesigns.com rather than
+       the /projects/project-linkedin-credibility/ path. The og:image is served
+       from the main site so it resolves no matter which host serves this page. -->
+  <link rel="canonical" href="https://linkedin.carriemdesigns.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Carrie M Designs">
+  <meta property="og:url" content="https://linkedin.carriemdesigns.com/">
+  <meta property="og:title" content="LinkedIn Credibility Analyzer &amp; Content Prioritizer — Carrie Mah">
+  <meta property="og:description" content="Pull your Inferred Credibility Scores.csv and see what LinkedIn actually thinks you know. Browser-only: zero data leaves your device. Includes Steve Aoki's sample data.">
+  <meta property="og:image" content="https://carriemdesigns.com/assets/media/og/linkedin-credibility-snapshot.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="1200">
+  <meta property="og:image:alt" content="LinkedIn Credibility Snapshot card showing Notability Tier 3/4, strongest expertise 19/20 in Electronic Dance Music, and the notability dimensions scale.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="LinkedIn Credibility Analyzer &amp; Content Prioritizer — Carrie Mah">
+  <meta name="twitter:description" content="See what LinkedIn actually thinks you know. Browser-only, zero data leaves your device.">
+  <meta name="twitter:image" content="https://carriemdesigns.com/assets/media/og/linkedin-credibility-snapshot.png">
   <script>
     // Resolve the theme before first paint to avoid a flash of the wrong palette.
     (function () {
@@ -28,6 +47,10 @@
   <link rel="icon" type="image/png" href="../../assets/favicon.png">
   <link rel="stylesheet" href="../../styles.css">
   <link rel="stylesheet" href="decoder.css">
+  <!-- Umami Cloud (cookie-less). Kept inert as a data block so an opted-out visitor
+       never downloads it: assets/js/analytics.js promotes it to a real script only
+       when DNT / GPC / data-analytics-opt-out / HTTP(S) all pass. -->
+  <script defer type="text/plain" src="https://cloud.umami.is/script.js" data-website-id="6bdd338c-0935-4bd1-aac1-05a1deab62cf" data-do-not-track="true" data-umami-gated></script>
   <script src="/assets/js/analytics.js" defer></script>
 </head>
 <body class="tool-shell">
@@ -2468,26 +2491,26 @@ ${selfRatings}
         ctx.fillText('100% private, runs in-browser · Decode your own LinkedIn CSV:', pad, 1128);
         ctx.fillStyle = '#22d3ee';
         ctx.font = '600 18px Inter, system-ui, sans-serif';
-        ctx.fillText('carriemdesigns.com/projects/project-linkedin-credibility/linkedin-credibility-decoder.html', pad, 1158);
+        ctx.fillText('linkedin.carriemdesigns.com', pad, 1158);
 
         const topNames = broad.slice(0, 3).map(t => t.label).join(', ');
         const shareLines = [
-          '@LinkedIn is quietly scoring what you’re credible for—and you can actually download the receipts.',
+          '@LinkedIn is quietly scoring what you’re credible for — and you can download the receipts.',
           '',
-          'I just pulled my raw "Inferred Credibility Scores.csv" from my LinkedIn data archive and ran it through a browser-only decoder:',
+          'I pulled my raw "Inferred Credibility Scores.csv" from my data archive and ran it through a free, 100% private browser decoder:',
           '',
           `→ Notability Tier: ${tier ? `${tier.latest} / 4` : '—'} (pulled from 10 on- & off-platform signals)`,
           `→ #1 Expertise: ${topNiche ? `${topNiche.label} (${topNicheScore20}/20)` : '—'}`,
           topNames ? `→ Known for: ${topNames}` : null,
           '',
-          'Wildest part: you can actually see what LinkedIn thinks you know vs. what you WANT to be known for.',
+          'See what LinkedIn thinks you know vs. what you WANT to be known for.',
           '',
           'Curious what yours says? Drop your most surprising topic below 👇',
           '',
           'Built privately in-browser (zero data leaves your device) by @Carrie Mah (https://linkedin.com/in/carriemah), founder of @Carrie M Designs (https://carriemdesigns.com?utm_source=carriemdesigns) — an experience design agency helping teams in complex, regulated industries design B2B platforms, product strategies, and AI workflows.',
           '',
-          'Try yours:',
-          'https://carriemdesigns.com/projects/project-linkedin-credibility/linkedin-credibility-decoder.html?utm_source=carriemdesigns'
+          'Try yours today:',
+          'https://linkedin.carriemdesigns.com/?utm_source=carriemdesigns'
         ].filter(v => v !== null);
 
         const previewTa = document.getElementById('share-post-preview');

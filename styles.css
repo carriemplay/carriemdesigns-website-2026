@@ -5,6 +5,7 @@
   /* Surfaces & Canvas */
   --bg-paper: #faf9f5;
   --grid-line: rgba(216, 214, 208, 0.55);
+  --grid-line-subtle: rgba(218, 217, 213, 0.3);
   --surface-white: #ffffff;
   --bg-ice: #f0fbff;
   --bg-cyan: #cef8fd;
@@ -119,7 +120,9 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  /* Navigation must feel instant: no global smooth-scroll animation on
+     hash links / cross-page anchors. Opt in per-element if ever needed. */
+  scroll-behavior: auto;
   scroll-padding-top: var(--header-height);
 }
 
@@ -176,6 +179,15 @@ textarea {
 :focus-visible {
   outline: 3px solid var(--brand-primary);
   outline-offset: 2px;
+}
+
+/* One corner language for every focus ring: links, nav and footer links use the
+   same 8px as .btn. border-radius is paint-only, so this cannot shift layout. */
+a:focus-visible,
+.site-nav__link:focus-visible,
+.deck-tab:focus-visible,
+.skip-link:focus-visible {
+  border-radius: var(--radius-default);
 }
 
 .skip-link {
@@ -397,6 +409,7 @@ h1, h2, h3, h4 {
 }
 
 .btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -412,16 +425,22 @@ h1, h2, h3, h4 {
   border-radius: var(--radius-default);
   box-shadow: var(--shadow-xs);
   cursor: pointer;
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
+  /* Offset via top/left (paint-time) rather than transform: transform promotes the
+     element to its own GPU layer, which disables subpixel text antialiasing and
+     makes the label look soft while it moves. top/left keeps text crisp. */
+  transition: top var(--transition-fast), left var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
 }
 
+/* Push animation: press DOWN on hover, press further on active (offset shadow collapses) */
 .btn:hover:not(:disabled):not(.btn--tertiary) {
-  transform: translate(2px, 2px);
+  top: 2px;
+  left: 2px;
   box-shadow: var(--shadow-xs-active);
 }
 
 .btn:active:not(:disabled):not(.btn--tertiary) {
-  transform: translate(4px, 4px);
+  top: 4px;
+  left: 4px;
   box-shadow: 0 0 0 var(--brand-aqua);
 }
 
@@ -482,6 +501,34 @@ h1, h2, h3, h4 {
   width: var(--space-5);
   min-height: var(--space-5);
   padding: 0;
+}
+
+/* Trailing arrow glyph inside a button/link (e.g. "Read my Design Squiggle →") */
+.btn__arrow {
+  display: inline-block;
+  line-height: 1;
+  transition: transform var(--transition-fast);
+}
+
+.btn:hover .btn__arrow,
+.btn:focus-visible .btn__arrow {
+  transform: translateX(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn__arrow {
+    transition: none;
+  }
+  .btn:hover .btn__arrow,
+  .btn:focus-visible .btn__arrow {
+    transform: none;
+  }
+  /* Keep the push affordance, drop the motion: the offset applies instantly. */
+  .btn,
+  .menu-toggle,
+  .menu-toggle svg line {
+    transition: none;
+  }
 }
 
 /* Accessible Hover / Focus Tooltip for Icon-Only Button */
@@ -601,10 +648,6 @@ body.is-deck-unlocked .site-header__deck {
   transition: transform var(--transition-fast);
 }
 
-.brand-lockup:hover .brand-lockup__favicon {
-  transform: translate(-2px, -2px);
-}
-
 .brand-lockup__text {
   display: flex;
   flex-direction: column;
@@ -664,10 +707,18 @@ body.is-deck-unlocked .site-header__deck {
   border-bottom-color: var(--brand-aqua);
 }
 
+/* Immediate press feedback: no transition delay on click */
+.site-nav__link:active {
+  color: var(--brand-primary);
+  border-bottom-color: var(--brand-primary);
+}
+
 .menu-toggle {
+  position: relative;
   display: none;
   width: 44px;
   height: 44px;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   background-color: var(--surface-white);
@@ -676,6 +727,41 @@ body.is-deck-unlocked .site-header__deck {
   box-shadow: var(--shadow-xs);
   color: var(--ink-primary);
   cursor: pointer;
+  transition: top var(--transition-fast), left var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .menu-toggle:hover {
+    top: 2px;
+    left: 2px;
+    box-shadow: var(--shadow-xs-active);
+  }
+}
+
+.menu-toggle:active {
+  top: 4px;
+  left: 4px;
+  box-shadow: 0 0 0 var(--brand-aqua);
+}
+
+/* Open state: the three rules become an X. `aria-expanded` is the single source
+   of truth (set in script.js), so no extra class or JS is needed. */
+.menu-toggle svg line {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--transition-fast), opacity var(--transition-fast);
+}
+
+.menu-toggle[aria-expanded="true"] svg line:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.menu-toggle[aria-expanded="true"] svg line:nth-child(2) {
+  opacity: 0;
+}
+
+.menu-toggle[aria-expanded="true"] svg line:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
 }
 
 .deck-back-link {
@@ -685,7 +771,9 @@ body.is-deck-unlocked .site-header__deck {
 .deck-switcher {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  /* `safe` keeps the first tab (Fortis) reachable once the row overflows on narrow
+     viewports. With plain flex-end, overflow scroll could never reach it. */
+  justify-content: safe flex-end;
   gap: var(--space-4);
   overflow-x: auto;
   scrollbar-width: none;
@@ -698,6 +786,14 @@ body.is-deck-unlocked .site-header__deck {
 @media (max-width: 767px) {
   .menu-toggle {
     display: inline-flex;
+    /* Larger icon + 48px tap target with breathing room on mobile */
+    width: 48px;
+    height: 48px;
+    margin-inline-start: var(--space-1);
+  }
+  .menu-toggle svg {
+    width: 26px;
+    height: 26px;
   }
   .site-nav {
     position: fixed;
@@ -715,14 +811,34 @@ body.is-deck-unlocked .site-header__deck {
   }
   .site-nav__list {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     gap: var(--space-1);
   }
   .site-nav__link {
     font-size: var(--text-base);
-    min-height: 44px;
+    min-height: 48px;
     width: 100%;
-    padding: var(--space-1) 0;
+    padding: var(--space-1) var(--space-1-5);
+    /* Full-width mobile rows would stretch the underline across the whole
+       menu. Underline only the label so hover/active matches desktop. */
+    border-bottom-color: transparent;
+  }
+  .site-nav__link:hover,
+  .site-nav__link.is-active {
+    border-bottom-color: transparent;
+    text-decoration-line: underline;
+    text-decoration-color: var(--brand-aqua);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+    text-decoration-skip-ink: none;
+  }
+  .site-nav__link:active {
+    border-bottom-color: transparent;
+    text-decoration-line: underline;
+    text-decoration-color: var(--brand-primary);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+    text-decoration-skip-ink: none;
   }
   .site-header__deck {
     gap: var(--space-2);
@@ -894,6 +1010,8 @@ body.is-deck-unlocked .site-header__deck {
   position: relative;
   display: grid;
   gap: var(--space-2);
+  min-width: 0;
+  overflow: visible;
 }
 
 .hero-portrait-card {
@@ -906,8 +1024,9 @@ body.is-deck-unlocked .site-header__deck {
 
 .hero-portrait-card--secondary {
   width: 62%;
-  margin-left: calc(var(--space-2));
-  margin-top: calc(var(--space-10) * -3.4);
+  margin-left: var(--space-2);
+  /* Proportional overlap: scales with the portrait column instead of a fixed px offset. */
+  margin-top: -52%;
   position: relative;
   z-index: 2;
   background: transparent;
@@ -933,12 +1052,8 @@ body.is-deck-unlocked .site-header__deck {
   border-radius: var(--radius-default);
 }
 
-.hero-portrait-card--secondary:hover {
-  transform: rotate(0deg) translate(-2px, -2px);
-}
-
 .stats-grid {
-  margin-top: var(--space-8);
+  margin-top: var(--space-6);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--space-3);
@@ -954,11 +1069,6 @@ body.is-deck-unlocked .site-header__deck {
   flex-direction: column;
   gap: var(--space-1-5);
   transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.stat-card:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: var(--shadow-md-hover);
 }
 
 .stat-card__value {
@@ -982,20 +1092,31 @@ body.is-deck-unlocked .site-header__deck {
     gap: var(--space-4);
   }
   .hero-portraits {
+    width: 100%;
     max-width: 520px;
+    margin-inline: auto;
+  }
+  .hero-portrait-card--secondary {
+    width: 58%;
+    margin-top: -50%;
   }
   .stats-grid {
     grid-template-columns: 1fr;
-    margin-top: var(--space-6);
+    margin-top: var(--space-4);
   }
 }
 
 @media (max-width: 767px) {
   .hero-portrait-card--secondary {
-    width: 76%;
-    margin-top: calc(var(--space-4) * -1);
-    margin-right: 0;
-    transform: rotate(1deg);
+    width: 74%;
+    /* Slight overlap like the desktop composition, with room for the rotation. */
+    margin-top: -20%;
+    margin-left: var(--space-1);
+    margin-right: var(--space-2);
+    transform: rotate(1.5deg);
+  }
+  .hero-portrait-card {
+    padding: var(--space-1-5);
   }
   .stat-card__value {
     font-size: var(--text-2xl);
@@ -1038,17 +1159,29 @@ body.is-deck-unlocked .site-header__deck {
   gap: var(--space-6);
   align-items: center;
 }
+/* Subtle graph-paper mat behind the case study preview image.
+   One shared paper colour on every card so the backdrop does not inherit the
+   white vs accent card tint; the PNG's transparent areas reveal this paper and
+   the faint 24px grid rather than a white rectangle. */
+.case-card__mat {
+  padding: var(--space-2);
+  border: 1px solid var(--grid-line-subtle);
+  border-radius: var(--radius-default);
+  background-color: var(--bg-ice);
+  /* background-image:
+    linear-gradient(to right, var(--grid-line-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line-subtle) 1px, transparent 1px); */
+  background-size: var(--space-1) var(--space-1);
+  background-position: top center;
+}
 
-.case-card--fortis {
-  background-color: var(--surface-accent);
+.case-card__mat .media-frame {
+  border-radius: var(--radius-sm);
+  background-color: transparent;
 }
 
 .case-card .media-frame {
   transition: transform var(--transition-fast);
-}
-
-.case-card:hover .media-frame {
-  transform: rotate(1deg) translateY(calc(var(--space-1) * -1));
 }
 
 .case-card .pill {
@@ -1102,7 +1235,7 @@ body.is-deck-unlocked .site-header__deck {
 
 .case-card__caption {
   text-align: center;
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
 }
 
 @media (max-width: 991px) {
@@ -1117,6 +1250,24 @@ body.is-deck-unlocked .site-header__deck {
     padding: var(--space-2);
     gap: var(--space-3);
   }
+  /* Let the preview breathe wider than the card padding without touching the screen edge. */
+  .case-card__visual {
+    margin-inline: calc(var(--space-2) * -1);
+  }
+  .case-card__mat {
+    padding: var(--space-1);
+    border-radius: var(--radius-xs);
+  }
+  .case-card__mat .media-frame {
+    border-radius: var(--radius-xs);
+  }
+  /* Inset the tag pills so they never sit flush against the viewport edge. */
+  .case-card .pill-list {
+    padding-inline: var(--space-1);
+  }
+  .case-card .pill {
+    padding-inline: var(--space-2);
+  }
 }
 
 /* ==========================================================================
@@ -1127,8 +1278,8 @@ body.is-deck-unlocked .site-header__deck {
   border: var(--border-card);
   border-radius: var(--radius-default);
   box-shadow: var(--shadow-lg);
-  padding: var(--space-3) var(--space-4);
-  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  margin-bottom: var(--space-6);
   display: grid;
   grid-template-columns: 220px 1fr;
   gap: var(--space-4);
@@ -1163,7 +1314,7 @@ body.is-deck-unlocked .site-header__deck {
 }
 
 .about-community-card {
-  margin-top: var(--space-4);
+  margin-top: var(--space-6);
   background: var(--surface-white);
   border: var(--border-card);
   border-radius: var(--radius-default);
@@ -1180,7 +1331,7 @@ body.is-deck-unlocked .site-header__deck {
 }
 
 .about-list {
-  margin: var(--space-1) 0 0 0;
+  margin: var(--space-2) 0 0 0;
   padding-left: var(--space-2-5);
   display: flex;
   flex-direction: column;
@@ -1198,7 +1349,7 @@ body.is-deck-unlocked .site-header__deck {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--space-3);
-  margin-top: var(--space-1);
+  margin-top: var(--space-2);
 }
 
 .capability-card {
@@ -1210,11 +1361,6 @@ body.is-deck-unlocked .site-header__deck {
   flex-direction: column;
   gap: var(--space-1);
   transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.capability-card:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: var(--shadow-sm-hover);
 }
 
 .capability-card__title {
@@ -1238,11 +1384,16 @@ body.is-deck-unlocked .site-header__deck {
 }
 
 .about-ctas {
-  margin-top: var(--space-1);
+  /* Sits after .about-list; match the card's 16px flex gap above, and give the
+     primary CTA deliberate breathing room below before the card edge. */
+  margin-top: var(--space-2);
+  margin-bottom: var(--space-1);
 }
 
 .polaroid-grid {
-  margin-top: var(--space-6);
+  /* Trimmed from --space-6 (48px): card padding + this margin read as ~80px of
+     dead space between the ABC CTA card and the polaroid row. */
+  margin-top: var(--space-4);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--space-3);
@@ -1269,11 +1420,6 @@ body.is-deck-unlocked .site-header__deck {
   transform: rotate(1.5deg);
 }
 
-.polaroid-card:hover {
-  transform: rotate(0deg) translate(-2px, -2px);
-  box-shadow: var(--shadow-sm-hover);
-}
-
 .polaroid-card figcaption {
   text-align: center;
 }
@@ -1293,7 +1439,7 @@ body.is-deck-unlocked .site-header__deck {
   .about-community-card {
     padding: var(--space-2);
   }
-  
+
   .about-intro-card,
   .capabilities-grid {
     grid-template-columns: 1fr;
@@ -1310,7 +1456,13 @@ body.is-deck-unlocked .site-header__deck {
 11. SECTION: LEADERSHIP & DESIGN PHILOSOPHY (about.html)
    ========================================================================== */
 .philosophy-group {
-  margin-top: var(--space-4);
+  margin-top: 0;
+}
+
+/* A bare section heading (no .section-header wrapper) gets the same 48px
+   heading-to-content rhythm used everywhere else. */
+.section > .container > .section-h2 {
+  margin-bottom: var(--space-6);
 }
 
 .philosophy-group + .philosophy-group {
@@ -1351,11 +1503,6 @@ body.is-deck-unlocked .site-header__deck {
   background-color: var(--surface-accent);
 }
 
-.principle-card:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: var(--shadow-md-hover);
-}
-
 .principle-card p {
   margin: 0;
   color: var(--ink-primary);
@@ -1375,6 +1522,13 @@ body.is-deck-unlocked .site-header__deck {
 /* ==========================================================================
 12. SECTION: TESTIMONIALS (about.html)
    ========================================================================== */
+/* This is the closing section of about.html. Its inherited 80px bottom padding
+   stacked on the footer's own 48px padding, leaving ~128px of empty paper at the
+   page end. Trim the section's share to 64px. */
+#testimonials {
+  padding-bottom: var(--space-8);
+}
+
 .testimonials-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1393,11 +1547,6 @@ body.is-deck-unlocked .site-header__deck {
   justify-content: space-between;
   gap: var(--space-3);
   transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.testimonial-card:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: var(--shadow-md-hover);
 }
 
 .testimonial-card__quote {
@@ -1510,7 +1659,7 @@ body.is-deck-unlocked .site-header__deck {
 }
 
 .form-textarea {
-  min-height: 132px;
+  min-height: calc(var(--space-8) * 2);
   resize: vertical;
 }
 
@@ -1596,3 +1745,55 @@ body.is-deck-unlocked .site-header__deck {
   margin: var(--space-1) 0 0 0;
 }
 
+
+/* ==========================================================================
+17. HOVER-ONLY AFFORDANCES (pointer devices only)
+   Touch devices never inherit a sticky :hover state, so mobile cards stay
+   clean by default and require no tap-to-reset.
+   ========================================================================== */
+@media (hover: hover) and (pointer: fine) {
+  .brand-lockup:hover .brand-lockup__favicon {
+    transform: translate(-2px, -2px);
+  }
+
+  .hero-portrait-card--secondary:hover {
+    transform: rotate(0deg) translate(-2px, -2px);
+  }
+
+  .stat-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-md-hover);
+  }
+
+  .case-card:hover .media-frame {
+    transform: rotate(1deg) translateY(calc(var(--space-1) * -1));
+  }
+
+  .capability-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-sm-hover);
+  }
+
+  .polaroid-card:hover {
+    transform: rotate(0deg) translate(-2px, -2px);
+    box-shadow: var(--shadow-sm-hover);
+  }
+
+  .principle-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-md-hover);
+  }
+
+  .testimonial-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-md-hover);
+  }
+}
+
+/* Mobile: pill rows keep a gutter so the first/last pill never touches the
+   viewport edge. Desktop spacing is untouched. */
+@media (max-width: 767px) {
+  .pill-list {
+    padding-inline: var(--space-0-5);
+  }
+}

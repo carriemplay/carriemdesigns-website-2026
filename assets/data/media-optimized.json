@@ -1,0 +1,503 @@
+{
+  "images": {
+    "case-study-02/case-study-02_05-1before.png": {
+      "width": 2774,
+      "height": 1560,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/case-study-02/case-study-02_05-1before-640.webp",
+          "avif": "opt/case-study-02/case-study-02_05-1before-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/case-study-02/case-study-02_05-1before-1280.webp",
+          "avif": "opt/case-study-02/case-study-02_05-1before-1280.avif"
+        }
+      ]
+    },
+    "case-study-02/case-study-02_04-cover.png": {
+      "width": 2774,
+      "height": 1560,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/case-study-02/case-study-02_04-cover-640.webp",
+          "avif": "opt/case-study-02/case-study-02_04-cover-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/case-study-02/case-study-02_04-cover-1280.webp",
+          "avif": "opt/case-study-02/case-study-02_04-cover-1280.avif"
+        }
+      ]
+    },
+    "case-study-02/case-study-02_07-2after.jpg": {
+      "width": 2774,
+      "height": 1560,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/case-study-02/case-study-02_07-2after-640.webp",
+          "avif": "opt/case-study-02/case-study-02_07-2after-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/case-study-02/case-study-02_07-2after-1280.webp",
+          "avif": "opt/case-study-02/case-study-02_07-2after-1280.avif"
+        }
+      ]
+    },
+    "case-study-02/case-study-02_06-1before.png": {
+      "width": 2774,
+      "height": 1560,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/case-study-02/case-study-02_06-1before-640.webp",
+          "avif": "opt/case-study-02/case-study-02_06-1before-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/case-study-02/case-study-02_06-1before-1280.webp",
+          "avif": "opt/case-study-02/case-study-02_06-1before-1280.avif"
+        }
+      ]
+    },
+    "case-study-02/case-study-02_05-2after.jpg": {
+      "width": 2774,
+      "height": 1560,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/case-study-02/case-study-02_05-2after-640.webp",
+          "avif": "opt/case-study-02/case-study-02_05-2after-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/case-study-02/case-study-02_05-2after-1280.webp",
+          "avif": "opt/case-study-02/case-study-02_05-2after-1280.avif"
+        }
+      ]
+    },
+    "case-study-02/case-study-02_06-2after.jpg": {
+      "width": 2774,
+      "height": 1560,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/case-study-02/case-study-02_06-2after-640.webp",
+          "avif": "opt/case-study-02/case-study-02_06-2after-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/case-study-02/case-study-02_06-2after-1280.webp",
+          "avif": "opt/case-study-02/case-study-02_06-2after-1280.avif"
+        }
+      ]
+    },
+    "case-study-02/case-study-02_main-preview.png": {
+      "width": 2774,
+      "height": 1560,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/case-study-02/case-study-02_main-preview-640.webp",
+          "avif": "opt/case-study-02/case-study-02_main-preview-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/case-study-02/case-study-02_main-preview-1280.webp",
+          "avif": "opt/case-study-02/case-study-02_main-preview-1280.avif"
+        }
+      ]
+    },
+    "case-study-02/case-study-02_07-1before.png": {
+      "width": 2774,
+      "height": 1560,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/case-study-02/case-study-02_07-1before-640.webp",
+          "avif": "opt/case-study-02/case-study-02_07-1before-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/case-study-02/case-study-02_07-1before-1280.webp",
+          "avif": "opt/case-study-02/case-study-02_07-1before-1280.avif"
+        }
+      ]
+    },
+    "case-study-02/case-study-02_02-1before.png": {
+      "width": 2774,
+      "height": 1560,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/case-study-02/case-study-02_02-1before-640.webp",
+          "avif": "opt/case-study-02/case-study-02_02-1before-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/case-study-02/case-study-02_02-1before-1280.webp",
+          "avif": "opt/case-study-02/case-study-02_02-1before-1280.avif"
+        }
+      ]
+    },
+    "case-study-03/case-study-03_02-cover.png": {
+      "width": 2774,
+      "height": 1560,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/case-study-03/case-study-03_02-cover-640.webp",
+          "avif": "opt/case-study-03/case-study-03_02-cover-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/case-study-03/case-study-03_02-cover-1280.webp",
+          "avif": "opt/case-study-03/case-study-03_02-cover-1280.avif"
+        }
+      ]
+    },
+    "case-study-03/case-study-03_04-cover.png": {
+      "width": 2774,
+      "height": 1560,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/case-study-03/case-study-03_04-cover-640.webp",
+          "avif": "opt/case-study-03/case-study-03_04-cover-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/case-study-03/case-study-03_04-cover-1280.webp",
+          "avif": "opt/case-study-03/case-study-03_04-cover-1280.avif"
+        }
+      ]
+    },
+    "case-study-03/case-study-03_03-side.png": {
+      "width": 2774,
+      "height": 1560,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/case-study-03/case-study-03_03-side-640.webp",
+          "avif": "opt/case-study-03/case-study-03_03-side-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/case-study-03/case-study-03_03-side-1280.webp",
+          "avif": "opt/case-study-03/case-study-03_03-side-1280.avif"
+        }
+      ]
+    },
+    "case-study-03/case-study-03_01-cover.png": {
+      "width": 2774,
+      "height": 1560,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/case-study-03/case-study-03_01-cover-640.webp",
+          "avif": "opt/case-study-03/case-study-03_01-cover-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/case-study-03/case-study-03_01-cover-1280.webp",
+          "avif": "opt/case-study-03/case-study-03_01-cover-1280.avif"
+        }
+      ]
+    },
+    "case-study-03/case-study-03_main-preview.png": {
+      "width": 2774,
+      "height": 1560,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/case-study-03/case-study-03_main-preview-640.webp",
+          "avif": "opt/case-study-03/case-study-03_main-preview-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/case-study-03/case-study-03_main-preview-1280.webp",
+          "avif": "opt/case-study-03/case-study-03_main-preview-1280.avif"
+        }
+      ]
+    },
+    "case-study-04/case-study-04_main-preview.png": {
+      "width": 2774,
+      "height": 1560,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/case-study-04/case-study-04_main-preview-640.webp",
+          "avif": "opt/case-study-04/case-study-04_main-preview-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/case-study-04/case-study-04_main-preview-1280.webp",
+          "avif": "opt/case-study-04/case-study-04_main-preview-1280.avif"
+        }
+      ]
+    },
+    "case-study-04/case-study-04_03.jpg": {
+      "width": 2774,
+      "height": 1560,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/case-study-04/case-study-04_03-640.webp",
+          "avif": "opt/case-study-04/case-study-04_03-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/case-study-04/case-study-04_03-1280.webp",
+          "avif": "opt/case-study-04/case-study-04_03-1280.avif"
+        }
+      ]
+    },
+    "case-study-04/case-study-04_01-cover.jpg": {
+      "width": 2774,
+      "height": 1560,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/case-study-04/case-study-04_01-cover-640.webp",
+          "avif": "opt/case-study-04/case-study-04_01-cover-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/case-study-04/case-study-04_01-cover-1280.webp",
+          "avif": "opt/case-study-04/case-study-04_01-cover-1280.avif"
+        }
+      ]
+    },
+    "case-study-04/case-study-04_02-1before.jpg": {
+      "width": 2774,
+      "height": 1560,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/case-study-04/case-study-04_02-1before-640.webp",
+          "avif": "opt/case-study-04/case-study-04_02-1before-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/case-study-04/case-study-04_02-1before-1280.webp",
+          "avif": "opt/case-study-04/case-study-04_02-1before-1280.avif"
+        }
+      ]
+    },
+    "carriem_speaker.png": {
+      "width": 1246,
+      "height": 1246,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/carriem_speaker-640.webp",
+          "avif": "opt/carriem_speaker-640.avif"
+        },
+        {
+          "w": 1246,
+          "webp": "opt/carriem_speaker-1246.webp",
+          "avif": "opt/carriem_speaker-1246.avif"
+        }
+      ]
+    },
+    "about-polaroid-02.png": {
+      "width": 1000,
+      "height": 1000,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/about-polaroid-02-640.webp",
+          "avif": "opt/about-polaroid-02-640.avif"
+        },
+        {
+          "w": 1000,
+          "webp": "opt/about-polaroid-02-1000.webp",
+          "avif": "opt/about-polaroid-02-1000.avif"
+        }
+      ]
+    },
+    "carriem_profile.png": {
+      "width": 1071,
+      "height": 1275,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/carriem_profile-640.webp",
+          "avif": "opt/carriem_profile-640.avif"
+        },
+        {
+          "w": 1071,
+          "webp": "opt/carriem_profile-1071.webp",
+          "avif": "opt/carriem_profile-1071.avif"
+        }
+      ]
+    },
+    "case-study-01/case-study-01_04-2.1before.jpg": {
+      "width": 2774,
+      "height": 1560,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/case-study-01/case-study-01_04-2.1before-640.webp",
+          "avif": "opt/case-study-01/case-study-01_04-2.1before-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/case-study-01/case-study-01_04-2.1before-1280.webp",
+          "avif": "opt/case-study-01/case-study-01_04-2.1before-1280.avif"
+        }
+      ]
+    },
+    "case-study-01/case-study-01_05-1before.jpg": {
+      "width": 2774,
+      "height": 1560,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/case-study-01/case-study-01_05-1before-640.webp",
+          "avif": "opt/case-study-01/case-study-01_05-1before-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/case-study-01/case-study-01_05-1before-1280.webp",
+          "avif": "opt/case-study-01/case-study-01_05-1before-1280.avif"
+        }
+      ]
+    },
+    "case-study-01/case-study-01_04-1.1before.jpg": {
+      "width": 2774,
+      "height": 1560,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/case-study-01/case-study-01_04-1.1before-640.webp",
+          "avif": "opt/case-study-01/case-study-01_04-1.1before-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/case-study-01/case-study-01_04-1.1before-1280.webp",
+          "avif": "opt/case-study-01/case-study-01_04-1.1before-1280.avif"
+        }
+      ]
+    },
+    "case-study-01/case-study-01_main-preview.png": {
+      "width": 2774,
+      "height": 1560,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/case-study-01/case-study-01_main-preview-640.webp",
+          "avif": "opt/case-study-01/case-study-01_main-preview-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/case-study-01/case-study-01_main-preview-1280.webp",
+          "avif": "opt/case-study-01/case-study-01_main-preview-1280.avif"
+        }
+      ]
+    },
+    "case-study-01/case-study-01_02-cover.png": {
+      "width": 2774,
+      "height": 1560,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/case-study-01/case-study-01_02-cover-640.webp",
+          "avif": "opt/case-study-01/case-study-01_02-cover-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/case-study-01/case-study-01_02-cover-1280.webp",
+          "avif": "opt/case-study-01/case-study-01_02-cover-1280.avif"
+        }
+      ]
+    },
+    "hero-main.jpg": {
+      "width": 2500,
+      "height": 1667,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/hero-main-640.webp",
+          "avif": "opt/hero-main-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/hero-main-1280.webp",
+          "avif": "opt/hero-main-1280.avif"
+        }
+      ]
+    }
+  },
+  "videos": {
+    "case-study-02/case-study-02_06-2after.mov": {
+      "mp4": "opt/case-study-02/case-study-02_06-2after.mp4",
+      "webm": "opt/case-study-02/case-study-02_06-2after.webm",
+      "poster": "opt/case-study-02/case-study-02_06-2after-poster.webp"
+    },
+    "case-study-02/case-study-02_01-cover.mov": {
+      "mp4": "opt/case-study-02/case-study-02_01-cover.mp4",
+      "webm": "opt/case-study-02/case-study-02_01-cover.webm",
+      "poster": "opt/case-study-02/case-study-02_01-cover-poster.webp"
+    },
+    "case-study-02/case-study-02_02-2after.mov": {
+      "mp4": "opt/case-study-02/case-study-02_02-2after.mp4",
+      "webm": "opt/case-study-02/case-study-02_02-2after.webm",
+      "poster": "opt/case-study-02/case-study-02_02-2after-poster.webp"
+    },
+    "case-study-02/case-study-02_07-2after.mov": {
+      "mp4": "opt/case-study-02/case-study-02_07-2after.mp4",
+      "webm": "opt/case-study-02/case-study-02_07-2after.webm",
+      "poster": "opt/case-study-02/case-study-02_07-2after-poster.webp"
+    },
+    "case-study-02/case-study-02_03-cover.mov": {
+      "mp4": "opt/case-study-02/case-study-02_03-cover.mp4",
+      "webm": "opt/case-study-02/case-study-02_03-cover.webm",
+      "poster": "opt/case-study-02/case-study-02_03-cover-poster.webp"
+    },
+    "case-study-02/case-study-02_05-2after.mov": {
+      "mp4": "opt/case-study-02/case-study-02_05-2after.mp4",
+      "webm": "opt/case-study-02/case-study-02_05-2after.webm",
+      "poster": "opt/case-study-02/case-study-02_05-2after-poster.webp"
+    },
+    "case-study-03/case-study-03_03-cover.mov": {
+      "mp4": "opt/case-study-03/case-study-03_03-cover.mp4",
+      "webm": "opt/case-study-03/case-study-03_03-cover.webm",
+      "poster": "opt/case-study-03/case-study-03_03-cover-poster.webp"
+    },
+    "case-study-04/case-study-04_02-2after.mov": {
+      "mp4": "opt/case-study-04/case-study-04_02-2after.mp4",
+      "webm": "opt/case-study-04/case-study-04_02-2after.webm",
+      "poster": "opt/case-study-04/case-study-04_02-2after-poster.webp"
+    },
+    "case-study-01/case-study-01_03-cover.mov": {
+      "mp4": "opt/case-study-01/case-study-01_03-cover.mp4",
+      "webm": "opt/case-study-01/case-study-01_03-cover.webm",
+      "poster": "opt/case-study-01/case-study-01_03-cover-poster.webp"
+    },
+    "case-study-01/case-study-01_04-1.2after.mp4": {
+      "mp4": "opt/case-study-01/case-study-01_04-1.2after.mp4",
+      "webm": "opt/case-study-01/case-study-01_04-1.2after.webm",
+      "poster": "opt/case-study-01/case-study-01_04-1.2after-poster.webp"
+    },
+    "case-study-01/case-study-01_01-cover.mov": {
+      "mp4": "opt/case-study-01/case-study-01_01-cover.mp4",
+      "webm": "opt/case-study-01/case-study-01_01-cover.webm",
+      "poster": "opt/case-study-01/case-study-01_01-cover-poster.webp"
+    },
+    "case-study-01/case-study-01_05-2after.mov": {
+      "mp4": "opt/case-study-01/case-study-01_05-2after.mp4",
+      "webm": "opt/case-study-01/case-study-01_05-2after.webm",
+      "poster": "opt/case-study-01/case-study-01_05-2after-poster.webp"
+    },
+    "case-study-01/case-study-01_04-2.2after.mov": {
+      "mp4": "opt/case-study-01/case-study-01_04-2.2after.mp4",
+      "webm": "opt/case-study-01/case-study-01_04-2.2after.webm",
+      "poster": "opt/case-study-01/case-study-01_04-2.2after-poster.webp"
+    }
+  }
+}

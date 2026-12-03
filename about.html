@@ -11,6 +11,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="stylesheet" href="styles.css">
+  <!-- Umami Cloud (cookie-less). Kept inert as a data block so an opted-out visitor
+       never downloads it: assets/js/analytics.js promotes it to a real script only
+       when DNT / GPC / data-analytics-opt-out / HTTP(S) all pass. -->
+  <script defer type="text/plain" src="https://cloud.umami.is/script.js" data-website-id="6bdd338c-0935-4bd1-aac1-05a1deab62cf" data-do-not-track="true" data-umami-gated></script>
+  <script src="/assets/js/analytics.js" defer></script>
 </head>
 <body class="bg-graph-paper">
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -22,26 +27,38 @@
     <section id="about" class="section section--first bg-ice" aria-labelledby="about-heading">
       <div class="container">
         <div class="section-header">
-          <h1 id="about-heading" class="section-h2">About Carrie</h1>
+          <h1 id="about-heading" class="hero-h1">About Carrie</h1>
         </div>
 
         <!-- Top Intro Callout Card -->
         <div class="about-intro-card">
           <div class="media-frame media-frame--1x1">
-            <img
+            <picture>
+              <source
+                type="image/avif"
+                srcset="./assets/media/opt/carriem_speaker-640.avif 640w, ./assets/media/opt/carriem_speaker-1246.avif 1246w"
+                sizes="(max-width: 767px) 92vw, 220px"
+              >
+              <source
+                type="image/webp"
+                srcset="./assets/media/opt/carriem_speaker-640.webp 640w, ./assets/media/opt/carriem_speaker-1246.webp 1246w"
+                sizes="(max-width: 767px) 92vw, 220px"
+              >
+              <img
               class="media-frame__img"
               src="./assets/media/carriem_speaker.png"
               alt="Carrie Mah speaking on stage about pitching"
-              width="800"
-              height="600"
-            >
+              width="1246"
+              height="1246"
+              >
+            </picture>
             <div class="media-frame__placeholder" aria-hidden="true">
               <svg class="media-frame__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="3" y="3" width="18" height="18" rx="2"></rect>
                 <circle cx="8.5" cy="8.5" r="1.5"></circle>
                 <path d="M21 15l-5-5L5 21"></path>
               </svg>
-              <span class="media-frame__path">Carrie Mah speaking</span>
+              <span class="media-frame__path">carriem_speaker.png</span>
               <span class="media-frame__alt">Carrie Mah speaking on stage about pitching</span>
             </div>
           </div>
@@ -114,18 +131,22 @@
         <!-- Separate Burnout & Community Highlights Card -->
         <div class="about-community-card">
           <p>I grew up reading fantasy books, blogging, and coding websites on Calgary Planet. After burnout and concussion recovery
-            forced me off screens, I focused on making a positive impact while enjoying hobbies like indoor bouldering, 
+            forced me off screens, I focused on making a positive impact while enjoying hobbies like indoor bouldering,
             traveling, playing indie games, and watching media with compelling stories. Community highlights:
           </p>
           <ul class="about-list">
             <li>I co-created a certified UX/UI micro-credential at Bow Valley College.</li>
             <li>I facilitated pitch workshops for early-stage founders for Bow Valley College's Indie Ignition program.</li>
-            <li>Community service recognized by Alberta’s Premier Citizenship Award, 
-              CTV Calgary’s Volunteer in Profile, and IBM Volunteers Silver Award.</li>
+            <li>Community service recognized by Alberta's Premier Citizenship Award,
+              CTV Calgary's Volunteer in Profile, and IBM Volunteers Silver Award.</li>
             <li>I founded the Always Be Creative Club, a circular creative community helping 70+ adults recover from burnout and ignite creativity through analog play and upcycled collage workshops.</li>
           </ul>
           <div class="btn-group about-ctas">
-            <a href="https://www.alwaysbecreative.ca/bio.html" class="btn btn--primary" target="_blank" rel="noopener noreferrer">Join the Always Be Creative Club</a>
+            <a href="https://www.alwaysbecreative.ca/bio.html" class="btn btn--primary" data-analytics="about_join_club" target="_blank" rel="noopener noreferrer">
+              Join the Always Be Creative Club
+              <span class="btn__arrow" aria-hidden="true">→</span>
+              <span class="sr-only">(opens in a new tab)</span>
+            </a>
           </div>
         </div>
 
@@ -147,7 +168,7 @@
                   <circle cx="8.5" cy="8.5" r="1.5"></circle>
                   <path d="M21 15l-5-5L5 21"></path>
                 </svg>
-                <span class="media-frame__path">Workshop collages</span>
+                <span class="media-frame__path">about-polaroid-01.png</span>
                 <span class="media-frame__alt">Carrie showing collages in front of a group of people</span>
               </div>
             </div>
@@ -156,21 +177,33 @@
 
           <figure class="polaroid-card">
             <div class="media-frame media-frame--1x1">
-              <img
+              <picture>
+                <source
+                  type="image/avif"
+                  srcset="./assets/media/opt/about-polaroid-02-640.avif 640w, ./assets/media/opt/about-polaroid-02-1000.avif 1000w"
+                  sizes="(max-width: 991px) 45vw, 260px"
+                >
+                <source
+                  type="image/webp"
+                  srcset="./assets/media/opt/about-polaroid-02-640.webp 640w, ./assets/media/opt/about-polaroid-02-1000.webp 1000w"
+                  sizes="(max-width: 991px) 45vw, 260px"
+                >
+                <img
                 class="media-frame__img"
                 src="./assets/media/about-polaroid-02.png"
                 alt="Carrie hiking the West Coast Trail"
                 loading="lazy"
-                width="600"
-                height="600"
-              >
+                width="1000"
+                height="1000"
+                >
+              </picture>
               <div class="media-frame__placeholder" aria-hidden="true">
                 <svg class="media-frame__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <rect x="3" y="3" width="18" height="18" rx="2"></rect>
                   <circle cx="8.5" cy="8.5" r="1.5"></circle>
                   <path d="M21 15l-5-5L5 21"></path>
                 </svg>
-                <span class="media-frame__path">West Coast Trail hike</span>
+                <span class="media-frame__path">about-polaroid-02.png</span>
                 <span class="media-frame__alt">Carrie hiking the West Coast Trail</span>
               </div>
             </div>
@@ -193,7 +226,7 @@
                   <circle cx="8.5" cy="8.5" r="1.5"></circle>
                   <path d="M21 15l-5-5L5 21"></path>
                 </svg>
-                <span class="media-frame__path">Always Be Creative linocut</span>
+                <span class="media-frame__path">about-polaroid-03.png</span>
                 <span class="media-frame__alt">A hand-carved linocut stamp made by Carrie that says Always Be Creative</span>
               </div>
             </div>
@@ -216,7 +249,7 @@
                   <circle cx="8.5" cy="8.5" r="1.5"></circle>
                   <path d="M21 15l-5-5L5 21"></path>
                 </svg>
-                <span class="media-frame__path">Studio portrait with artist</span>
+                <span class="media-frame__path">about-polaroid-04.png</span>
                 <span class="media-frame__alt">Carrie beside a Japanese artist</span>
               </div>
             </div>
@@ -253,7 +286,11 @@
             </article>
           </div>
           <div class="philosophy-group__cta">
-            <a href="https://carriemahplay.medium.com/" class="btn btn--primary" target="_blank" rel="noopener noreferrer">Read my Design Squiggle</a>
+            <a href="https://carriemahplay.medium.com/" class="btn btn--primary" data-analytics="about_design_squiggle" target="_blank" rel="noopener noreferrer">
+              Read my Design Squiggle
+              <span class="btn__arrow" aria-hidden="true">→</span>
+              <span class="sr-only">(opens in a new tab)</span>
+            </a>
           </div>
         </div>
 
@@ -281,7 +318,11 @@
         </div>
 
         <div class="philosophy-cta">
-          <a href="https://managerreadme.com/readme/carriemahplay" class="btn btn--secondary" target="_blank" rel="noopener noreferrer">Read Manager ReadME</a>
+          <a href="https://managerreadme.com/readme/carriemahplay" class="btn btn--secondary" data-analytics="about_manager_readme" target="_blank" rel="noopener noreferrer">
+            Read Manager ReadME
+            <span class="btn__arrow" aria-hidden="true">→</span>
+            <span class="sr-only">(opens in a new tab)</span>
+          </a>
         </div>
       </div>
     </section>

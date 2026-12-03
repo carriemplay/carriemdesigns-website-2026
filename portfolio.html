@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NesTXyXF0sPObmoT+z2hXyswQwOaj3QOFex7kU+k+Sw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
   <title>Portfolio — Carrie Mah</title>
   <meta name="description" content="Password-protected interactive case study presentation decks by Carrie Mah.">
   <!-- Google Fonts: Poppins, Inter, Caveat -->
@@ -14,6 +14,19 @@
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="portfolio.css">
+  <script src="/assets/js/analytics.js" defer></script>
+  <style>
+    /* Page-scoped (portfolio.html only) — refresh restore guard.
+       The deck is injected with its authored default state (first case study,
+       slide 01). Until the saved deck/slide has been applied to the DOM, the
+       active-slide indicator must not paint, so a refresh can never flash
+       "01" before landing on the saved slide. The inline bootstrap below
+       adds .deck-position-restored synchronously (before the first paint). */
+    html:not(.deck-position-restored) .deck-scrubber .scrubber-dot.is-active {
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+  </style>
 </head>
 <body class="bg-graph-paper">
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -23,39 +36,278 @@
     <div class="container site-header__inner">
       <!-- Standard Header (Shown while locked) -->
       <div class="site-header__standard">
-        <a href="index.html" class="brand-lockup">
+        <a href="index.html" class="brand-lockup" data-analytics="header_brand">
           <img src="assets/logo.png" alt="" class="brand-lockup__favicon" width="40" height="40" aria-hidden="true">
           <span class="brand-lockup__text">
             <span class="brand-lockup__title">Carrie Mah</span>
             <span class="brand-lockup__subtitle">Staff Product Designer &amp; Design Manager</span>
           </span>
         </a>
-        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
-          <span aria-hidden="true">☰</span>
+        <button class="menu-toggle" id="menu-toggle" type="button" data-analytics="header_menu_toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="7" x2="23" y2="7"></line>
+            <line x1="3" y1="13" x2="23" y2="13"></line>
+            <line x1="3" y1="19" x2="23" y2="19"></line>
+          </svg>
         </button>
         <nav class="site-nav" id="primary-nav" aria-label="Primary">
           <ul class="site-nav__list">
-            <li><a class="site-nav__link" href="index.html#portfolio">Work</a></li>
-            <li><a class="site-nav__link is-active" href="portfolio.html" aria-current="page">Portfolio</a></li>
-            <li><a class="site-nav__link" href="projects.html">Projects</a></li>
-            <li><a class="site-nav__link" href="about.html">About</a></li>
-            <li><a class="site-nav__link" href="contact.html">Contact</a></li>
+            <li><a class="site-nav__link" href="index.html#portfolio" data-analytics="nav_work">Work</a></li>
+            <li><a class="site-nav__link is-active" href="portfolio.html" data-analytics="nav_portfolio" aria-current="page">Portfolio</a></li>
+            <li><a class="site-nav__link" href="projects.html" data-analytics="nav_projects">Projects</a></li>
+            <li><a class="site-nav__link" href="about.html" data-analytics="nav_about">About</a></li>
+            <li><a class="site-nav__link" href="contact.html" data-analytics="nav_contact">Contact</a></li>
           </ul>
         </nav>
       </div>
 
       <!-- Unlocked Deck Header (Matches index.html container & baseline) -->
       <div class="site-header__deck">
-        <a href="index.html" class="site-nav__link deck-back-link">&larr; Home</a>
-        <nav class="deck-switcher" aria-label="Case studies">
-          <button type="button" class="site-nav__link deck-tab is-active" data-deck-jump="0" aria-current="true">Fortis</button>
-          <button type="button" class="site-nav__link deck-tab" data-deck-jump="1">Nutrien</button>
-          <button type="button" class="site-nav__link deck-tab" data-deck-jump="2">Innovapost</button>
-          <button type="button" class="site-nav__link deck-tab" data-deck-jump="3">AI</button>
+        <a href="index.html" class="site-nav__link deck-back-link" data-analytics="deck_back_home">&larr; Home</a>
+        <button class="menu-toggle deck-menu-toggle" id="deck-menu-toggle" type="button" data-analytics="deck_menu_toggle" aria-expanded="false" aria-controls="deck-nav" aria-label="Toggle case study menu">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="7" x2="23" y2="7"></line>
+            <line x1="3" y1="13" x2="23" y2="13"></line>
+            <line x1="3" y1="19" x2="23" y2="19"></line>
+          </svg>
+        </button>
+        <nav class="deck-switcher" id="deck-nav" aria-label="Case studies">
+          <!-- No authored active state: the inline restore bootstrap below marks
+               the saved case study's tab synchronously, before first paint. -->
+          <button type="button" class="site-nav__link deck-tab" data-deck-jump="0" data-analytics="deck_tab_fortis">Fortis</button>
+          <button type="button" class="site-nav__link deck-tab" data-deck-jump="1" data-analytics="deck_tab_nutrien">Nutrien</button>
+          <button type="button" class="site-nav__link deck-tab" data-deck-jump="2" data-analytics="deck_tab_innovapost">Innovapost</button>
+          <button type="button" class="site-nav__link deck-tab" data-deck-jump="3" data-analytics="deck_tab_ai">AI</button>
         </nav>
       </div>
     </div>
   </header>
+
+  <!-- ======================================================================
+       PAGE-SCOPED RESTORE BOOTSTRAP (portfolio.html only)
+       Runs synchronously while the document is still parsing — after the deck
+       tabs exist, before the gate/deck sections are parsed, before script.js
+       and therefore before the first paint. It reads the saved deck/slide and
+       applies it to the DOM before the deck is ever rendered, so a refresh can
+       never paint the authored default (case study 1 / slide "01").
+       ====================================================================== -->
+  <script>
+  (function () {
+    'use strict';
+
+    var POSITION_KEY = 'carriemah_portfolio_position_v1';
+    var SESSION_PASSWORD_KEY = 'carriemah_portfolio_session_password';
+    var XL_DECK_QUERY = '(min-width: 1440px) and (min-height: 1080px)';
+    /* Eyebrow text: "<slide no> · <label> · <duration>". The duration is the
+       trailing segment; only that shape is split out into its own pill. */
+    var TRAILING_SEGMENT = /^(.*?)\s*[\u00b7\u2022|]\s*([^\u00b7\u2022|]+?)\s*$/;
+    var DURATION_VALUE = /^(?:about\s+|~)?(?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+(?:[.,]\d+)?)(?:\s*(?:-|\u2013|\u2014|to)\s*\d+(?:[.,]\d+)?)?\s+(?:day|week|month|quarter|year|sprint)s?$/i;
+
+    /* --- Saved position (same contract as script.js) --------------------- */
+    function deckTabs() {
+      return document.querySelectorAll('.deck-tab[data-deck-jump]');
+    }
+
+    function deckSlug(tab) {
+      var label = (tab.textContent || '').trim().toLowerCase();
+      return label.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    }
+
+    function deckIndexFromSlug(slug) {
+      var tabs = deckTabs();
+      for (var i = 0; i < tabs.length; i += 1) {
+        if (deckSlug(tabs[i]) === slug) return Number(tabs[i].getAttribute('data-deck-jump'));
+      }
+      var numbered = /^deck-(\d+)$/.exec(slug);
+      return numbered ? Number(numbered[1]) - 1 : -1;
+    }
+
+    function readSavedPosition() {
+      var raw = (window.location.hash || '').replace(/^#/, '');
+      var match = raw ? /^(.+?)[/:](\d{1,3})$/.exec(raw) : null;
+      if (match) {
+        var deck = deckIndexFromSlug(match[1]);
+        /* Hash slide numbers are 1-based, matching the visible 01, 02, 03. */
+        if (deck >= 0) return { deck: deck, slide: Math.max(0, Number(match[2]) - 1) };
+      }
+      try {
+        var parsed = JSON.parse(window.sessionStorage.getItem(POSITION_KEY) || 'null');
+        if (parsed && typeof parsed.deck === 'number' && typeof parsed.slide === 'number') {
+          return { deck: parsed.deck, slide: parsed.slide };
+        }
+      } catch (_err) {
+        /* Storage disabled: nothing to restore beyond the URL hash. */
+      }
+      return null;
+    }
+
+    var willAutoUnlock = false;
+    try {
+      willAutoUnlock = Boolean(window.sessionStorage.getItem(SESSION_PASSWORD_KEY));
+    } catch (_err) {
+      willAutoUnlock = false;
+    }
+
+    /* Only a refresh of an already-unlocked tab restores a position; a manual
+       unlock starts where the reader left the gate. */
+    var savedPosition = willAutoUnlock ? readSavedPosition() : null;
+
+    /* --- Restored chrome state, applied before first paint --------------- */
+    function markDeckTab(deckIndex) {
+      var tabs = deckTabs();
+      for (var i = 0; i < tabs.length; i += 1) {
+        var isCurrent = Number(tabs[i].getAttribute('data-deck-jump')) === deckIndex;
+        tabs[i].classList.toggle('is-active', isCurrent);
+        if (isCurrent) tabs[i].setAttribute('aria-current', 'true');
+        else tabs[i].removeAttribute('aria-current');
+      }
+    }
+
+    if (savedPosition) markDeckTab(savedPosition.deck);
+
+    /* --- Timeline pill: split the duration out of the eyebrow ------------ */
+    function splitTimelinePills(root) {
+      var eyebrows = root.querySelectorAll('.slide-eyebrow');
+      for (var i = 0; i < eyebrows.length; i += 1) {
+        var eyebrow = eyebrows[i];
+        if (eyebrow.parentElement && eyebrow.parentElement.classList.contains('slide-meta-row')) continue;
+
+        var text = (eyebrow.textContent || '').replace(/\s+/g, ' ').trim();
+        var match = TRAILING_SEGMENT.exec(text);
+        if (!match) continue;
+
+        var label = match[1].trim();
+        var duration = match[2].trim();
+        if (!label || !DURATION_VALUE.test(duration)) continue;
+
+        /* <span class="slide-meta-row">
+             <span class="slide-eyebrow">02 · Team Leadership</span>
+             <span class="slide-timeline">7 months</span>
+           </span> */
+        var row = document.createElement('span');
+        row.className = 'slide-meta-row';
+
+        var labelEl = document.createElement('span');
+        for (var a = 0; a < eyebrow.attributes.length; a += 1) {
+          labelEl.setAttribute(eyebrow.attributes[a].name, eyebrow.attributes[a].value);
+        }
+        labelEl.textContent = label;
+
+        var pill = document.createElement('span');
+        pill.className = 'slide-timeline';
+        pill.textContent = duration;
+
+        row.appendChild(labelEl);
+        row.appendChild(pill);
+        eyebrow.replaceWith(row);
+      }
+    }
+
+    /* --- Apply the saved deck/slide to the injected deck markup ---------- */
+    function applySavedDeck(decks) {
+      if (!savedPosition || !decks.length) return;
+
+      var deckIndex = Math.min(Math.max(savedPosition.deck, 0), decks.length - 1);
+      for (var i = 0; i < decks.length; i += 1) {
+        decks[i].hidden = i !== deckIndex;
+      }
+      markDeckTab(deckIndex);
+
+      var track = decks[deckIndex].querySelector('.slide-track');
+      var slides = track ? track.querySelectorAll('.deck-slide') : [];
+      if (!slides.length) return;
+
+      var slideIndex = Math.min(Math.max(savedPosition.slide, 0), slides.length - 1);
+      if (window.matchMedia(XL_DECK_QUERY).matches) {
+        track.scrollTo({ left: slides[slideIndex].offsetLeft, behavior: 'instant' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        slides[slideIndex].scrollIntoView({ behavior: 'auto', block: 'start' });
+      }
+    }
+
+    function syncScrubberActive() {
+      var scrubber = document.getElementById('deck-scrubber');
+      if (!scrubber) return false;
+      var dots = scrubber.querySelectorAll('.scrubber-dot');
+      if (!dots.length) return false;
+
+      var active = savedPosition ? savedPosition.slide : 0;
+      active = Math.min(Math.max(active, 0), dots.length - 1);
+      for (var i = 0; i < dots.length; i += 1) {
+        var isActive = i === active;
+        dots[i].classList.toggle('is-active', isActive);
+        dots[i].setAttribute('aria-current', isActive ? 'step' : 'false');
+      }
+      return true;
+    }
+
+    var settled = false;
+    var mountObserver = null;
+    var revealObserver = null;
+    var deckMount = null;
+    var gatedView = null;
+    var scrubber = null;
+
+    /* The guard is released once the restored state is the state on screen. */
+    function releaseGuard() {
+      if (settled) return;
+      settled = true;
+      document.documentElement.classList.add('deck-position-restored');
+      if (revealObserver) revealObserver.disconnect();
+      revealObserver = null;
+    }
+
+    /* MutationObserver callbacks run as microtasks: they finish before the
+       browser paints the task that revealed the deck, so the restored state is
+       always the first state that is ever rendered. */
+    function restoreDeckState() {
+      if (settled || !deckMount || !gatedView) return;
+
+      var decks = deckMount.querySelectorAll('.gated-presentation');
+      if (!decks.length || gatedView.hidden) return;
+
+      applySavedDeck(decks);
+      if (!syncScrubberActive()) return;
+
+      releaseGuard();
+    }
+
+    /* The deck markup is re-injected on every unlock attempt, so this pass
+       stays alive for the life of the page. */
+    function splitDeckTimelines() {
+      if (deckMount) splitTimelinePills(deckMount);
+    }
+
+    function start() {
+      deckMount = document.getElementById('deck-mount');
+      gatedView = document.getElementById('gated-view');
+      scrubber = document.getElementById('deck-scrubber');
+      if (!deckMount || !gatedView) return;
+
+      splitDeckTimelines();
+      restoreDeckState();
+
+      if ('MutationObserver' in window) {
+        mountObserver = new MutationObserver(splitDeckTimelines);
+        mountObserver.observe(deckMount, { childList: true });
+
+        revealObserver = new MutationObserver(restoreDeckState);
+        revealObserver.observe(gatedView, { attributes: true, attributeFilter: ['hidden'] });
+        if (scrubber) revealObserver.observe(scrubber, { childList: true });
+      }
+
+      /* Safety net: the active-slide indicator is never left suppressed. */
+      window.setTimeout(releaseGuard, 8000);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', start);
+    } else {
+      start();
+    }
+  })();
+  </script>
 
   <main id="main-content" tabindex="-1">
     <!-- ======================================================================
@@ -76,8 +328,7 @@
               </span>
             </h1>
 
-            <p class="lead-copy">Email <a href="mailto:contact@carriemah.com?subject=Portfolio%20password%20request">contact@carriemah.com</a> for a password or interview
-              to learn more about my work with internal tool designs, compliance delivery, roadmaps, and more!</p>
+            <p class="lead-copy">Email <a href="mailto:contact@carriemah.com?subject=Portfolio%20password%20request">contact@carriemah.com</a> for a password, or to interview me about my work with internal tool designs, compliance delivery, roadmaps, and more!</p>
 
             <hr class="gate-divider">
 
@@ -95,7 +346,14 @@
                 >
                 <button type="submit" class="btn btn--primary">Unlock case studies</button>
               </div>
-              <p id="gate-error" class="gate-error" role="alert" aria-live="polite" hidden>Incorrect password. Check your invite or <a href="mailto:contact@carriemah.com?subject=Portfolio%20password%20request">email for password</a>.</p>
+              <!-- Visible error is plain content, NOT a live region: its mailto link stays a
+                   normal tab stop and is never re-announced. -->
+              <p id="gate-error" class="gate-error" hidden>Incorrect password. Check your invite or <a href="mailto:contact@carriemah.com?subject=Portfolio%20password%20request">email me for the password</a>.</p>
+              <!-- Dedicated polite live region for the announcement. Always present (never
+                   `hidden`, or the mutation is missed) and free of interactive controls,
+                   per design-system rule 4.6. script.js swaps the text per attempt:
+                   full sentence on the first failure, shortened on every failure after. -->
+              <p id="gate-error-announce" class="sr-only" role="status" aria-live="polite"></p>
             </form>
           </div>
 
@@ -104,7 +362,7 @@
             <div class="paper-note paper-note--2">connection</div>
             <div class="paper-note--3-wrap">
               <div class="paper-note paper-note--3">chuckles</div>
-              <a href="about.html" class="paper-note-link">learn more about me</a>
+              <a href="about.html" class="paper-note-link" data-analytics="portfolio_about_link">Learn more about me</a>
             </div>
           </div>
         </div>
@@ -124,6 +382,7 @@
             type="button"
             class="btn btn--secondary btn--icon"
             id="print-pdf-btn"
+            data-analytics="deck_print_pdf"
             title="Download PDF"
             data-tooltip="Download PDF"
             aria-label="Download PDF"
@@ -141,8 +400,8 @@
         </div>
 
         <div class="deck-controls__nav">
-          <button type="button" class="btn btn--tertiary" id="slide-prev" aria-label="Previous slide">← Prev</button>
-          <button type="button" class="btn btn--tertiary" id="slide-next" aria-label="Next slide">Next →</button>
+          <button type="button" class="btn btn--tertiary" id="slide-prev" data-analytics="deck_slide_prev" aria-label="Previous slide">← Prev</button>
+          <button type="button" class="btn btn--tertiary" id="slide-next" data-analytics="deck_slide_next" aria-label="Next slide">Next →</button>
         </div>
       </div>
     </section>

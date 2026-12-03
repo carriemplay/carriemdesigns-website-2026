@@ -1,6 +1,6 @@
 <header class="site-header" role="banner">
   <div class="container site-header__inner">
-    <a href="/index.html" class="brand-lockup" aria-label="Carrie Mah — Staff Product Designer &amp; Design Manager">
+    <a href="/index.html" class="brand-lockup" data-analytics="header_brand" aria-label="Carrie Mah — Staff Product Designer &amp; Design Manager">
       <img src="/assets/logo.png" alt="" class="brand-lockup__favicon" width="40" height="40" aria-hidden="true">
       <span class="brand-lockup__text">
         <span class="brand-lockup__title">Carrie Mah</span>
@@ -12,24 +12,25 @@
       type="button"
       class="menu-toggle"
       id="menu-toggle"
+      data-analytics="header_menu_toggle"
       aria-expanded="false"
       aria-controls="primary-nav"
       aria-label="Toggle navigation menu"
     >
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-        <line x1="3" y1="6" x2="21" y2="6"></line>
-        <line x1="3" y1="12" x2="21" y2="12"></line>
-        <line x1="3" y1="18" x2="21" y2="18"></line>
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line x1="3" y1="7" x2="23" y2="7"></line>
+        <line x1="3" y1="13" x2="23" y2="13"></line>
+        <line x1="3" y1="19" x2="23" y2="19"></line>
       </svg>
     </button>
 
     <nav id="primary-nav" class="site-nav" aria-label="Primary navigation">
       <ul class="site-nav__list">
-        <li><a href="/index.html#portfolio" class="site-nav__link">Work</a></li>
-        <li><a href="/portfolio.html" class="site-nav__link">Portfolio</a></li>
-        <li><a href="/projects.html" class="site-nav__link">Projects</a></li>
-        <li><a href="/about.html" class="site-nav__link">About</a></li>
-        <li><a href="/contact.html" class="site-nav__link">Contact</a></li>
+        <li><a href="/index.html#portfolio" class="site-nav__link" data-analytics="nav_work">Work</a></li>
+        <li><a href="/portfolio.html" class="site-nav__link" data-analytics="nav_portfolio">Portfolio</a></li>
+        <li><a href="/projects.html" class="site-nav__link" data-analytics="nav_projects">Projects</a></li>
+        <li><a href="/about.html" class="site-nav__link" data-analytics="nav_about">About</a></li>
+        <li><a href="/contact.html" class="site-nav__link" data-analytics="nav_contact">Contact</a></li>
       </ul>
     </nav>
   </div>

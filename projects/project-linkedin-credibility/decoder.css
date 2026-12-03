@@ -92,6 +92,14 @@
   outline-offset: 2px;
 }
 
+/* Focus rings on links/nav share the tool button corner (--tool-radius-sm).
+   Buttons and pill controls keep their own radius, so their shape never jumps. */
+.tool-shell a:focus-visible,
+.tool-shell .site-nav__link:focus-visible,
+.tool-shell .step-subnav__link:focus-visible {
+  border-radius: var(--tool-radius-sm);
+}
+
 .tool-shell .site-header {
   background-color: var(--tool-bg);
   border-bottom: 1px solid var(--tool-border);
