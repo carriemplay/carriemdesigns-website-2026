@@ -1,1 +1,16 @@
 .references/
+
+# macOS Finder metadata
+.DS_Store
+**/.DS_Store
+
+# Environment & secrets
+.env
+.env.*
+
+# Private source files & build artifacts
+private-portfolio/
+decks.html
+*.enc.txt
+*.map
+
