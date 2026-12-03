@@ -1,0 +1,65 @@
+ScoreType,Topic,Category,Range,2026-11-26,2026-11-19,2026-10-15,2026-09-01,2026-07-15,2026-05-01
+Notability,,Discrete notability tier,1-4 (integer),3,3,3,,2,2
+Notability,,Aggregated notability score,0-5 (continuous),3.40,3.35,3.10,,2.90,2.65
+Notability,,Honors,0-5 (integer),4,4,4,,4,3
+Notability,,Event speaker,0-5 (integer),5,5,5,,4,4
+Notability,,Media recognition,0-5 (integer),4,4,4,,4,3
+Notability,,Institutional credibility,0-5 (integer),3,3,3,,3,3
+Notability,,Public reach,0-5 (integer),5,5,5,,4,4
+Notability,,Thought leadership,0-5 (integer),3,2,1,,1,1
+Notability,,Notability,0-5 (integer),4,4,4,,3,3
+Notability,,Visibility,0-5 (integer),4,4,4,,3,3
+Notability,,Organizational influence,0-5 (integer),3,3,3,,3,3
+Notability,,Academic contributions,0-5 (integer),2,2,2,,2,2
+Knowledge,Electronic Dance Music,Role and scope,1-4 (integer),4,4,4,,4,4
+Knowledge,Electronic Dance Music,Tenure and experience,1-4 (integer),4,4,4,,4,4
+Knowledge,Electronic Dance Music,Content and output,1-4 (integer),4,4,4,,4,4
+Knowledge,Electronic Dance Music,Education and credentials,1-4 (integer),3,3,3,,3,3
+Knowledge,Electronic Dance Music,Validation and influence,1-4 (integer),4,4,4,,4,4
+Knowledge,EDM & Dance Music,Role and scope,1-4 (integer),4,4,,,,,
+Knowledge,EDM & Dance Music,Tenure and experience,1-4 (integer),4,4,,,,,
+Knowledge,EDM & Dance Music,Content and output,1-4 (integer),4,4,,,,,
+Knowledge,EDM & Dance Music,Education and credentials,1-4 (integer),3,3,,,,,
+Knowledge,EDM & Dance Music,Validation and influence,1-4 (integer),4,4,,,,,
+Knowledge,Music Production,Role and scope,1-4 (integer),4,4,4,,4,4
+Knowledge,Music Production,Tenure and experience,1-4 (integer),4,4,4,,4,4
+Knowledge,Music Production,Content and output,1-4 (integer),4,4,4,,4,3
+Knowledge,Music Production,Education and credentials,1-4 (integer),3,3,3,,3,3
+Knowledge,Music Production,Validation and influence,1-4 (integer),4,4,4,,4,4
+Knowledge,Music Production & Mixing,Role and scope,1-4 (integer),4,,,,,,
+Knowledge,Music Production & Mixing,Tenure and experience,1-4 (integer),4,,,,,,
+Knowledge,Music Production & Mixing,Content and output,1-4 (integer),3,,,,,,
+Knowledge,Music Production & Mixing,Education and credentials,1-4 (integer),3,,,,,,
+Knowledge,Music Production & Mixing,Validation and influence,1-4 (integer),4,,,,,,
+Knowledge,Live Touring & Festivals,Role and scope,1-4 (integer),4,4,4,,4,4
+Knowledge,Live Touring & Festivals,Tenure and experience,1-4 (integer),4,4,4,,4,4
+Knowledge,Live Touring & Festivals,Content and output,1-4 (integer),4,4,4,,3,3
+Knowledge,Live Touring & Festivals,Education and credentials,1-4 (integer),3,3,3,,3,3
+Knowledge,Live Touring & Festivals,Validation and influence,1-4 (integer),4,4,4,,4,4
+Knowledge,Creator Economy & Community,Role and scope,1-4 (integer),3,3,3,,2,2
+Knowledge,Creator Economy & Community,Tenure and experience,1-4 (integer),3,3,3,,2,2
+Knowledge,Creator Economy & Community,Content and output,1-4 (integer),3,3,3,,2,2
+Knowledge,Creator Economy & Community,Education and credentials,1-4 (integer),2,2,2,,2,2
+Knowledge,Creator Economy & Community,Validation and influence,1-4 (integer),2,2,2,,2,1
+Knowledge,Voice AI & Audio Tools,Role and scope,1-4 (integer),2,,,,,
+Knowledge,Voice AI & Audio Tools,Tenure and experience,1-4 (integer),1,,,,,
+Knowledge,Voice AI & Audio Tools,Content and output,1-4 (integer),2,,,,,
+Knowledge,Voice AI & Audio Tools,Education and credentials,1-4 (integer),1,,,,,
+Knowledge,Voice AI & Audio Tools,Validation and influence,1-4 (integer),2,,,,,
+Knowledge,NFT & Web3 Collectibles,Role and scope,1-4 (integer),,,,,3,3
+Knowledge,NFT & Web3 Collectibles,Tenure and experience,1-4 (integer),,,,,3,3
+Knowledge,NFT & Web3 Collectibles,Content and output,1-4 (integer),,,,,3,3
+Knowledge,NFT & Web3 Collectibles,Education and credentials,1-4 (integer),,,,,2,2
+Knowledge,NFT & Web3 Collectibles,Validation and influence,1-4 (integer),,,,,3,3
+Knowledge,Event Sponsorship & Partnerships,Role and scope,1-4 (integer),,,,,3,3
+Knowledge,Event Sponsorship & Partnerships,Tenure and experience,1-4 (integer),,,,,3,3
+Knowledge,Event Sponsorship & Partnerships,Content and output,1-4 (integer),,,,,2,2
+Knowledge,Event Sponsorship & Partnerships,Education and credentials,1-4 (integer),,,,,2,2
+Knowledge,Event Sponsorship & Partnerships,Validation and influence,1-4 (integer),,,,,3,3
+Knowledge,Electronic Dance Music,Topic normalized score,"1-4 (continuous, 2 decimals)",3.96,3.95,3.95,,3.92,3.90
+Knowledge,Music Production,Topic normalized score,"1-4 (continuous, 2 decimals)",3.90,3.88,3.88,,3.85,3.80
+Knowledge,Live Touring & Festivals,Topic normalized score,"1-4 (continuous, 2 decimals)",3.82,3.80,3.80,,3.75,3.70
+Knowledge,Creator Economy & Community,Topic normalized score,"1-4 (continuous, 2 decimals)",2.75,2.70,2.60,,2.10,1.80
+Knowledge,Voice AI & Audio Tools,Topic normalized score,"1-4 (continuous, 2 decimals)",2.20,2.10,,,,,
+Knowledge,NFT & Web3 Collectibles,Topic normalized score,"1-4 (continuous, 2 decimals)",,,,,2.80,2.75
+Knowledge,Event Sponsorship & Partnerships,Topic normalized score,"1-4 (continuous, 2 decimals)",,,,,2.70,2.65
