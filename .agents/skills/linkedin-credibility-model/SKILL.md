@@ -4,14 +4,20 @@ description: >-
   Data model and scoring rules for LinkedIn "Inferred Credibility Scores.csv" — long-format schema, topic
   canonicalisation, cluster rules, evidence strength and goal-gap priority. Use when parsing, merging,
   ranking, visualising or explaining credibility scores, or when changing
-  projects/project-linkedin-credibility/linkedin-credibility-decoder.html.
+  projects/project-linkedin-credibility/ (decoder.js or linkedin-credibility-decoder.html).
 ---
 
 # LinkedIn Credibility Scores — data model
 
 Source of truth: `projects/project-linkedin-credibility/`.
-- `linkedin-credibility-decoder.html` — browser-only tool (no backend, no network, no storage).
-- `sample-scores.txt` — written schema spec with worked examples. Keep it in sync with the code.
+- `decoder.js` — **all model + rendering logic** (one IIFE, no exports, no network, no storage), loaded
+  `defer` by the page. The model functions (`canonicalSignal`, `normLabel`, `mergeTopics`,
+  `CLUSTER_RULES`, `applyGoal`, `TOPIC_LEVERS`) live here, not in the HTML.
+- `linkedin-credibility-decoder.html` — markup/shell only, plus one small pre-paint inline block that sets
+  `data-theme` from `localStorage['cm-theme']`. Public URL: **`https://linkedin.carriemdesigns.com/`**
+  (short domain in front of this page — the repo path is not a link you hand anyone; see §7.1).
+- `sample-scores.csv` — the demo dataset (`SAMPLE_CSV_URL`, with `FALLBACK_SAMPLE_CSV` inlined in
+  `decoder.js`). It is *data*, not a spec; if you change the sample, change both copies.
 
 ---
 
@@ -120,16 +126,25 @@ averaged; signals are shallow-merged.
 
 ## 4. Cluster rules
 
-Ordered, **first match wins**, tested against `normLabel(label)`. Order matters: `b2b` before
-`leadership` so "B2B Product Design Leadership" lands in B2B, and `regulated` before `health`.
+Ordered, **first match wins**, tested against `normLabel(label)` (`CLUSTER_RULES` in
+`linkedin-credibility-decoder.html`). Order matters: `ai` first so "AI Native …" never falls through to
+`craft` / `strategy`; `music` before `creative` because `edm` / `audio` / `live events` would otherwise hit
+`creative`'s `media`; `regulated` before `b2b` and `health`; `b2b` before `leadership` so "B2B Product
+Design Leadership" lands in B2B.
 
 ```
-ai → regulated → b2b → systems → craft → engineering → leadership → teaching → strategy → product → creative → other
+ai → music → regulated → b2b → systems → craft → engineering → leadership → teaching → strategy → product → creative → other
 ```
 
-Current labels: AI-Native Practice, Regulated & Compliance, B2B & Platform, Systems & Service Design,
-Research/A11y & Craft, Engineering & Web, Design Leadership & Ops, Facilitation & Teaching,
-Product & UX Strategy, Product & UX Craft, Creative & Brand, Background Knowledge.
+Current labels, in that order: AI-Native Practice · Music & Live Events · Regulated & Compliance ·
+B2B & Platform · Systems & Service Design · Research, A11y & Craft · Engineering & Web · Design Leadership
+& Ops · Facilitation & Teaching · Product & UX Strategy · Product & UX Craft · Creator, Brand & Business ·
+Background Knowledge (`test: null`, the catch-all).
+
+Keep this list in sync with the code — three of these names have already drifted once (`Research/A11y`
+gained a comma, `Creative & Brand` became `Creator, Brand & Business`, and `Music & Live Events` was
+inserted after `ai`). Check with
+`grep -rn 'CLUSTER_RULES' -A 14 projects/project-linkedin-credibility/` before trusting this section.
 
 Clusters are a display aid, not ground truth — they reduce 150 rows to ~10 bars. A few assignments are
 approximate (`Thought Leadership` → Design Leadership & Ops via the word "leadership").
@@ -199,7 +214,7 @@ latest date. One lever per signal, e.g. `validation` → "Get one third-party re
 guest workshop, or a conference slot." Profile signals get their own `PROFILE_LEVERS` map.
 
 > Weights and thresholds are the tunable part of the model. If you change them, update this table **and**
-> the calibration notes in `sample-scores.txt`.
+> the matching constants in `decoder.js` (`applyGoal`) — the numbers above are transcribed from there.
 
 ---
 
@@ -211,29 +226,54 @@ guest workshop, or a conference slot." Profile signals get their own `PROFILE_LE
 3. `latest`/`first` are per canonical topic, computed after merging, never per raw label.
 4. Both input formats must produce an identical model. Verify after any parser change.
 5. Nothing persists: no `localStorage`, no network, no upload. Manual merges live in memory only.
+6. Both exported artifacts carry the **short domain**, never the repo path (§7.1).
+
+### 7.1 Public URL and exported artifacts
+
+The tool is published at `https://linkedin.carriemdesigns.com/` while the file stays at
+`projects/project-linkedin-credibility/linkedin-credibility-decoder.html`. The short domain is a host or
+redirect, not a move, so the long path still works — which is exactly why it silently leaks back in. Two
+things a visitor takes away name the URL, and both must show the short domain:
+
+| Artifact | What it must say | Rendered by |
+| :--- | :--- | :--- |
+| Snapshot PNG footer (the preview + the download) | `linkedin.carriemdesigns.com` | `renderSharePreview()` |
+| "Try yours:" line in the post text | `https://linkedin.carriemdesigns.com/?utm_source=carriemdesigns` | `shareLines` |
+
+Guard after touching the share step:
+
+```bash
+cd projects/project-linkedin-credibility
+grep -n 'carriemdesigns\.com' decoder.js linkedin-credibility-decoder.html
+```
+
+Any `carriemdesigns.com/projects/…` hit is a regression. The `og:image` for the unfurl is a capture of the
+same canvas (`assets/media/og/linkedin-credibility-snapshot.png`), so a change to the footer invalidates that
+PNG too — regenerate it per the design-system skill §2.1.
+
+> The share text is a template, not data. Editing `shareLines` changes what every visitor posts; keep the
+> claim in it ("100% private", "zero data leaves your device") true of the code before changing the words.
 
 ---
 
 ## 8. Verification harness
 
-The tool is one IIFE with no exports, so test it with a DOM stub rather than by clicking.
+`decoder.js` is one IIFE with no exports, so test it with a DOM stub rather than by clicking. Since it is
+a real file (not an inline block any more), the first step is just a syntax check:
 
 ```bash
-# 1. extract the inline script
-python3 -c "
-import re; s=open('linkedin-credibility-decoder.html',encoding='utf-8').read()
-open('/tmp/inline.js','w').write(re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>',s,re.S)[-1])"
-
-# 2. syntax
-node --check /tmp/inline.js
+cd projects/project-linkedin-credibility
+node --check decoder.js
 ```
 
-Then in a Node harness: stub `document.getElementById` (cache fake elements with `innerHTML`,
-`textContent`, `value`, `dataset`, **`style`**, `setAttribute`, `addEventListener`),
-`document.querySelector` for `input[name="primary-focus"]:checked`, plus `window.matchMedia`,
-`localStorage`, `navigator.clipboard`. Pre-seed the input elements with the markup's default values, then
-expose internals by string-replacing the init line **with a multi-line anchor** — a single-line anchor
-will match inside a handler:
+Then in a Node harness, read `decoder.js` and evaluate it with a stubbed global scope: stub
+`document.getElementById` (cache fake elements with `innerHTML`, `textContent`, `value`, `dataset`,
+**`style`**, `setAttribute`, `addEventListener`), `document.querySelector` for
+`input[name="primary-focus"]:checked`, plus `window.matchMedia`, `localStorage`, `navigator.clipboard`,
+`fetch` (the sample CSV is fetched from `SAMPLE_CSV_URL`, so either stub it or rely on
+`FALLBACK_SAMPLE_CSV`). Pre-seed the input elements with the markup's default values, then expose
+internals by string-replacing the init line **with a multi-line anchor** — a single-line anchor will match
+inside a handler:
 
 ```js
 code = code.replace('      renderScorecard();\n      readGoal();',
@@ -281,6 +321,14 @@ what you care about into the DOM, then read it from the dump:
 **Structure check:** parse the HTML with `html.parser`, stripping `<script>` bodies first (template
 literals break naive tag matching), and assert an empty tag stack, no duplicate `id`s, and that every
 `getElementById('x')` target exists in the markup.
+
+**Analytics tagging.** Every control on the tool carries a `data-analytics` label — `csv_upload_open`,
+`csv_paste_toggle`, `csv_parse_pasted`, `csv_sample_load`, `snapshot_*`, `prompt_*`, `goal_*`, `action_*`,
+`dup_*`, `stale_*`, `ai_*`, `score_rate` — plus `data-analytics-status` where a success/fail outcome
+exists. Labels are authored in the markup and are never derived from CSV rows, topic labels or anything
+the visitor typed: the shared bridge sends only the label, `location.pathname`, the referrer host,
+active time and scroll depth. When you add a control, tag it — an untagged control is invisible in
+reports. Conventions and the gated loader are in the design-system skill, §6.2.
 
 ---
 
