@@ -14,3 +14,10 @@ decks.html
 *.enc.txt
 *.map
 
+# Agent working notes (board artifacts, not site content)
+reports/
+.agents/skills/pi-swarm-runs/
+
+# OG image build scaffolding
+.tmp-og/
+
