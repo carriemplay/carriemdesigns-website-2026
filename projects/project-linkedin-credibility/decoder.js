@@ -1,5 +1,5 @@
 (function () {
-  const SAMPLE_CSV_URL = './sample-scores.csv';
+  const SAMPLE_CSV_URL = 'sample-scores.csv';
   const SAMPLE_CSV_LABEL = 'Steve Aoki sample (Nov 2026)';
   const FALLBACK_SAMPLE_CSV = `ScoreType,Topic,Category,Range,2026-11-26,2026-11-19,2026-10-15,2026-09-01,2026-07-15,2026-05-01
 Notability,,Discrete notability tier,1-4 (integer),3,3,3,,2,2
