@@ -4,7 +4,7 @@
   /* ------------------------------------------------------------------------
      1. Configuration
      ------------------------------------------------------------------------ */
-  const ENCRYPTED_DECKS_URL = './assets/data/slides.enc.json';
+  const ENCRYPTED_DECKS_URL = '/assets/data/slides.enc.json';
   const STORAGE_KEY = 'carriemah_portfolio_unlocked';
   /* Tab-scoped (sessionStorage) keys: cleared when the tab closes. */
   const SESSION_PASSWORD_KEY = 'carriemah_portfolio_session_password';
@@ -233,7 +233,7 @@
      Originals stay untouched: static HTML uses <picture>, and the encrypted
      deck (injected at runtime) is upgraded here from assets/media/opt/.
      ------------------------------------------------------------------------ */
-  const OPTIMIZED_MEDIA_URL = './assets/data/media-optimized.json';
+  const OPTIMIZED_MEDIA_URL = '/assets/data/media-optimized.json';
   let optimizedMediaPromise = null;
 
   function loadOptimizedMediaManifest() {
