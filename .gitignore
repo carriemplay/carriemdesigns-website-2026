@@ -1,4 +1,4 @@
-.references/
+__private/
 
 # macOS Finder metadata
 .DS_Store
@@ -9,14 +9,11 @@
 .env.*
 
 # Private source files & build artifacts
-private-portfolio/
+# (__private/ holds the plaintext decks, references and agent working notes,
+#  kept local only; the line below is a defensive net for a stray deck at the root)
 decks.html
 *.enc.txt
 *.map
-
-# Agent working notes (board artifacts, not site content)
-reports/
-.agents/skills/pi-swarm-runs/
 
 # OG image build scaffolding
 .tmp-og/

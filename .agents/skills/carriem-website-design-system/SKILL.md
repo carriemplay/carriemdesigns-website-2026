@@ -870,17 +870,16 @@ Note `\balway\b` does **not** match "Always" (no word boundary between `y` and `
 
 ### 9.3 Git hygiene
 
-`.gitignore` covers `.references/`, `.DS_Store`, `.env*`, `private-portfolio/`, `decks.html`,
-`*.enc.txt` and `*.map`, plus the agent/build artifacts `reports/`, `.agents/skills/pi-swarm-runs/` and
-`.tmp-og/`. The plaintext deck source is gitignored by design — never commit it, and never edit
+`.gitignore` covers `.DS_Store`, `.env*`, `decks.html`, `*.enc.txt` and `*.map`, plus `__private/`
+(the local-only home for the plaintext decks, references, agent working notes and harness run logs)
+and `.tmp-og/`. The plaintext deck source is gitignored by design — never commit it, and never edit
 `assets/data/slides.enc.json` directly (§3.3).
 
-**`reports/` is never committed.** GitHub Pages publishes the whole branch (`.nojekyll` + `CNAME`), so
+**`__private/` is never committed.** GitHub Pages publishes the whole branch (`.nojekyll` + `CNAME`), so
 anything committed is fetchable at `carriemdesigns.com/<path>`. Agent reports quote internals —
 `sessionStorage['carriemah_portfolio_session_password']`, NDA deck mechanics, the CSP hash recipe — so
 they stay local. The durable record is the board's `findings_summary` / `board.jsonl`; the report is only
-a rendering of it. Same reasoning for `.tmp-og/` (recreated by the OG script) and
-`.agents/skills/pi-swarm-runs/` (harness run logs).
+a rendering of it. Same reasoning for `.tmp-og/` (recreated by the OG script) and harness run logs.
 
 **gitignore does not untrack.** `.DS_Store` and `assets/.DS_Store` were committed before the rule
 existed and stay tracked until removed from the index:
@@ -890,8 +889,8 @@ git rm --cached .DS_Store assets/.DS_Store
 ```
 
 **Do not `git add -A`.** This workspace routinely holds in-flight work from parallel agents across
-`styles.css`, `about.html`, `index.html`, the decoder files and `reports/`. Stage explicit paths and
-review `git diff` per file.
+`styles.css`, `about.html`, `index.html`, the decoder files and `__private/` notes. Stage explicit
+paths and review `git diff` per file.
 
 ---
 
@@ -948,7 +947,7 @@ review `git diff` per file.
 - [ ] `node scripts/check-leaks.mjs` run **after** `git add` — it only sees staged files (§9.1).
 - [ ] No case-study **title** in `FORBIDDEN_SLIDE_PATTERNS` — only structural deck markers (§9.1).
 - [ ] Copy gate `grep -rniE "eprivacy|\balway\b"` is empty (§9.2).
-- [ ] Nothing under `reports/`, `.tmp-og/` or `.agents/skills/pi-swarm-runs/` is staged — those are local
+- [ ] Nothing under `__private/`, `.tmp-og/` or `decks.html` is staged — those are local
       artifacts, and GitHub Pages would publish them (§9.3).
 - [ ] No dead CSS rules.
 - [ ] New page: the gated Umami tag sits immediately before `assets/js/analytics.js` in `<head>`, with
