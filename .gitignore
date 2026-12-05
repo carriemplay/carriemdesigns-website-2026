@@ -18,3 +18,7 @@ decks.html
 # OG image build scaffolding
 .tmp-og/
 
+# Resume print master: local-only source, never published.
+# The public artifact is resume/mah-carrie_resume-2026.pdf, linked from index.html and footer.html.
+resume/resume.html
+resume/resume.css
