@@ -1863,7 +1863,7 @@ ${selfRatings}
       'Built privately in-browser (zero data leaves your device) by @Carrie Mah (https://linkedin.com/in/carriemah), founder of @Carrie M Designs (https://carriemdesigns.com?utm_source=carriemdesigns).',
       '',
       'Try yours today:',
-      'https://linkedin.carriemdesigns.com/?utm_source=carriemdesigns'
+      'https://carriemdesigns.com/projects/project-linkedin-credibility/linkedin-credibility-decoder.html?utm_source=carriemdesigns'
     ].filter((v) => v !== null);
 
     const previewTa = document.getElementById('share-post-preview');
