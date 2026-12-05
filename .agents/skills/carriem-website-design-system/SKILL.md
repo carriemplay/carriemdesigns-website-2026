@@ -832,10 +832,11 @@ Neither gate is wired to a git hook. Run both by hand before committing.
 node scripts/check-leaks.mjs
 ```
 
-**Two different scopes.** The leak patterns scan `portfolio.html`, `script.js` and git-staged files only,
-so that half passes on a clean index and only bites once you `git add` — run it *after* staging. The
-Umami gate (§6.2) is different: it walks **every** `.html` file on disk, staged or not, so an ungated tag
-fails immediately.
+**Scope.** Leak patterns scan `portfolio.html`, `script.js`, git-staged files **and every tracked text
+file** (2026-12-05). The tracked-file sweep exists because a passphrase committed in an earlier push is
+still published — staging-only scanning never sees it again. That is exactly how the 2026-12-04 leak
+shipped (`resume/resume.html` carried the deck passphrase and was publicly fetchable). The Umami gate
+(§6.2) walks **every** `.html` file on disk, staged or not, so an ungated tag fails immediately.
 
 **`FORBIDDEN_SLIDE_PATTERNS` must contain structural deck markers only.**
 
@@ -857,7 +858,21 @@ It also enforces:
 - The Umami tag stays `type="text/plain"` + `data-umami-gated` on every page that ships it, so an
   opted-out visitor never downloads it (`portfolio.html` is exempt — its CSP blocks the host).
 - No `.map` file is staged or present in the workspace.
-- No passphrase literal or known passphrase hash appears in a scanned file.
+- No passphrase literal or known passphrase hash appears in a scanned file. Hashes of every known
+  passphrase live in `FORBIDDEN_PASSWORD_HASHES`; add a new one whenever the deck passphrase changes
+  (store the **hash**, never the literal). Ad-hoc: `PORTFOLIO_PASSWORD="…" node scripts/check-leaks.mjs`.
+
+### 9.2 Passphrase never ships
+
+The deck passphrase unlocks NDA-protected client work. Treat any tracked file as public: GitHub Pages
+serves the whole branch (`.nojekyll` + `CNAME`), so "nothing links to it" is not protection.
+
+- Public resume copy says `[email for password]` — **never** the passphrase.
+- `resume/resume.html` and `resume/resume.css` are gitignored: the print master is local-only, the
+  published artifact is `resume/mah-carrie_resume-2026.pdf`. Do not re-track them.
+- Never put the passphrase in a page, PDF, commit message, issue, PR body or screenshot.
+- If it does leak: **rotate the passphrase first**, then clean up. Rewriting history is secondary —
+  the value has already been served.
 
 ### 9.2 Copy gate
 

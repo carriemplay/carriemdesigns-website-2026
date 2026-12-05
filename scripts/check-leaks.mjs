@@ -41,6 +41,9 @@ const FORBIDDEN_PASSWORD_LITERALS = [
 const FORBIDDEN_PASSWORD_HASHES = new Set([
   // sha256('carriemah2026')
   '219d825a5a57814ace41c1ff6778d682cddd0922152128ef6f75a14591da9f18',
+  // sha256 of the live deck passphrase (added 2026-12-05 after it leaked into
+  // resume/resume.html, which was published). Stored as a hash on purpose.
+  '5e8b799790ff75567b4d7b2fa4daa78d972651f41b9352303524367f0b42346d',
 ]);
 
 if (process.env.PORTFOLIO_PASSWORD) {
@@ -78,6 +81,27 @@ function getStagedFiles() {
     return [];
   }
 }
+
+function getTrackedFiles() {
+  try {
+    const out = execSync('git ls-files', {
+      cwd: repoRoot,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    return out
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+const TEXT_EXTENSIONS = new Set([
+  '.html', '.htm', '.js', '.mjs', '.cjs', '.json', '.css', '.md', '.txt',
+  '.xml', '.svg', '.yml', '.yaml', '.sh',
+]);
 
 function findMapFiles(dir, results = []) {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -149,7 +173,14 @@ for (const staged of stagedFiles) {
 }
 
 // 2. Build deduplicated list of files to scan for plaintext leaks
-const filesToScan = new Set(['portfolio.html', 'script.js', ...stagedFiles]);
+// Scan every tracked text file, not just staged ones: a passphrase that was
+// committed in an earlier push is still published, and staging-only scanning
+// would never see it again. (This is how the 2026-12-04 resume leak shipped.)
+const trackedTextFiles = getTrackedFiles().filter((rel) =>
+  TEXT_EXTENSIONS.has(path.extname(rel).toLowerCase()),
+);
+
+const filesToScan = new Set(['portfolio.html', 'script.js', ...stagedFiles, ...trackedTextFiles]);
 filesToScan.delete(selfRelPath);
 
 for (const relPath of filesToScan) {
