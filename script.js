@@ -491,16 +491,48 @@
      first failed attempt and shortened on every attempt after that. */
   const GATE_ERROR_FULL = 'Incorrect password. Check your invite or email me for the password.';
   const GATE_ERROR_SHORT = 'Incorrect password.';
+  /* Shown instead of the wrong-password text when the failure was NOT a bad
+     password - a blocked fetch (file://, offline), a missing/corrupt payload, or
+     an enhancement throwing after a successful decrypt. Reporting those as
+     "Incorrect password" is what made the gate undiagnosable. */
+  const GATE_LOAD_ERROR = 'Could not load the case studies. If you opened this file directly from disk, the browser blocks it \u2014 open the site over http:// instead.';
+  const GATE_ERROR_HTML = gateError ? gateError.innerHTML : '';
   let gateFailedAttempts = 0;
   let gateAnnounceTimer = 0;
 
   function clearGateError() {
-    if (gateError) gateError.hidden = true;
+    if (gateError) {
+      gateError.hidden = true;
+      /* Restore the authored sentence (it carries the mailto link) in case a
+         load error replaced it. */
+      if (GATE_ERROR_HTML) gateError.innerHTML = GATE_ERROR_HTML;
+    }
     if (passwordInput) passwordInput.removeAttribute('aria-invalid');
     if (gateErrorAnnounce) {
       window.clearTimeout(gateAnnounceTimer);
       gateErrorAnnounce.textContent = '';
     }
+  }
+
+  /* WebCrypto throws OperationError when the AES-GCM auth tag fails, i.e. the
+     password did not produce the right key. Anything else (TypeError from a
+     blocked fetch, SyntaxError from a bad payload) is a load problem. */
+  function isDecryptFailure(err) {
+    return Boolean(err) && err.name === 'OperationError';
+  }
+
+  function showGateLoadError() {
+    if (gateError) {
+      gateError.innerHTML = GATE_LOAD_ERROR;
+      gateError.hidden = false;
+    }
+    if (passwordInput) passwordInput.setAttribute('aria-invalid', 'true');
+    if (!gateErrorAnnounce) return;
+    window.clearTimeout(gateAnnounceTimer);
+    gateErrorAnnounce.textContent = '';
+    gateAnnounceTimer = window.setTimeout(() => {
+      gateErrorAnnounce.textContent = GATE_LOAD_ERROR;
+    }, 50);
   }
 
   function showGateError() {
@@ -731,10 +763,18 @@
         throw new Error('No presentations found in decrypted payload.');
       }
 
-      await initOptimizedMedia(deckMount);
-      initMediaReveal(deckMount);
-      initBeforeAfter(deckMount);
-      bindPresentationTracks();
+      try {
+        await initOptimizedMedia(deckMount);
+        initMediaReveal(deckMount);
+        initBeforeAfter(deckMount);
+        bindPresentationTracks();
+      } catch (initErr) {
+        /* Decryption succeeded, so the deck is valid: an enhancement failing must
+           not be reported as a wrong password, and must not withhold the decks. */
+        if (window.console && window.console.warn) {
+          window.console.warn('Deck enhancement failed after unlock:', initErr);
+        }
+      }
 
       gateFailedAttempts = 0;
       clearGateError();
@@ -760,7 +800,11 @@
         /* ignore */
       }
       trackAnalyticsEvent('portfolio_unlock_attempt', 'fail');
-      showGateError();
+      if (isDecryptFailure(_err)) {
+        showGateError();
+      } else {
+        showGateLoadError();
+      }
       return false;
     } finally {
       isUnlocking = false;
