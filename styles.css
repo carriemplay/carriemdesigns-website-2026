@@ -529,6 +529,25 @@ h1, h2, h3, h4 {
   .menu-toggle svg line {
     transition: none;
   }
+
+  .hero-portrait-card .media-frame__img,
+  .hero-portrait-card--secondary {
+    transition: none;
+  }
+  .hero-portrait-card:hover .media-frame__img,
+  .hero-portrait-card:active .media-frame__img,
+  .case-card:hover .media-frame__img,
+  .case-card:active .media-frame__img {
+    transform: none;
+  }
+  .case-card .media-frame__img {
+    transition: opacity 220ms ease;
+  }
+  /* No straighten on hover: a 2°-to-0° snap is still motion. The card simply
+     stays tilted. */
+  .hero-portrait-card--secondary:hover {
+    transform: rotate(2deg);
+  }
 }
 
 /* Accessible Hover / Focus Tooltip for Icon-Only Button */
@@ -1052,6 +1071,22 @@ body.is-deck-unlocked .site-header__deck {
   border-radius: var(--radius-default);
 }
 
+/* Hero backdrop zoom: the image scales inside the overflow-hidden frame while
+   the card (border, shadow, grid position) stays perfectly still. Slow and
+   soft so it reads as depth, not movement. The tilted secondary card keeps
+   its straighten-on-hover instead — zooming a contain-fit image would scale
+   its edges visibly against the page background. */
+.hero-portrait-card .media-frame__img {
+  transition: opacity 220ms ease, transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Touch has sticky :hover, so hover-zoom is pointer-fine only. The :active
+   press is the accepted touch equivalent — zooms while the finger is down
+   and releases on lift, never lingering. */
+.hero-portrait-card:active .media-frame__img {
+  transform: scale(1.05);
+}
+
 .stats-grid {
   margin-top: var(--space-6);
   display: grid;
@@ -1168,20 +1203,30 @@ body.is-deck-unlocked .site-header__deck {
   border: 1px solid var(--grid-line-subtle);
   border-radius: var(--radius-default);
   background-color: var(--bg-ice);
-  /* background-image:
-    linear-gradient(to right, var(--grid-line-subtle) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line-subtle) 1px, transparent 1px); */
-  background-size: var(--space-1) var(--space-1);
-  background-position: top center;
+  /* Same dotted-grid paper as .media-frame__placeholder so the backdrop matches
+     the loading state; PNG transparent areas reveal the dots, not a flat block. */
+  background-image: radial-gradient(rgba(8, 72, 135, 0.1) 1px, transparent 1px);
+  background-size: var(--space-2) var(--space-2);
+  background-position: 0 0;
 }
 
 .case-card__mat .media-frame {
   border-radius: var(--radius-sm);
+  /* Keep the frame fully transparent: the mat's dot grid is the single dot
+     layer. Dots on the frame would slide against the mat's on hover, because
+     the hover transform moves the frame, not the mat. */
   background-color: transparent;
 }
 
-.case-card .media-frame {
-  transition: transform var(--transition-fast);
+/* Preview zoom: the screenshot scales inside the frame while the mat (and its
+   dot grid) stays still. Gentle 1.03 — these are UI shots with text, so a
+   bigger zoom would soften type. */
+.case-card .media-frame__img {
+  transition: opacity 220ms ease, transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.case-card:active .media-frame__img {
+  transform: scale(1.03);
 }
 
 .case-card .pill {
@@ -1760,13 +1805,17 @@ body.is-deck-unlocked .site-header__deck {
     transform: rotate(0deg) translate(-2px, -2px);
   }
 
+  .hero-portrait-card:hover .media-frame__img {
+    transform: scale(1.05);
+  }
+
   .stat-card:hover {
     transform: translate(-2px, -2px);
     box-shadow: var(--shadow-md-hover);
   }
 
-  .case-card:hover .media-frame {
-    transform: rotate(1deg) translateY(calc(var(--space-1) * -1));
+  .case-card:hover .media-frame__img {
+    transform: scale(1.03);
   }
 
   .capability-card:hover {
