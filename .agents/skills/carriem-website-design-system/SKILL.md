@@ -4,7 +4,7 @@ description: >-
   Design tokens, component patterns, tool-page (decoder) surface, portfolio gate/deck shell (refresh
   state restore, CSP-hashed inline script, timeline pills), Umami analytics tagging and the gated loader,
   responsive breakpoints and WCAG AA rules for Carrie Mah's portfolio site. Use whenever building,
-  modifying, styling or refactoring any page, component or stylesheet in carriemdesigns-website-2026 —
+  modifying, styling or refactoring any page, component or stylesheet in carriemdesigns-website-2026 - 
   including the interactive tool pages.
 ---
 
@@ -20,7 +20,7 @@ relevant block rather than hardcoding a number.
 
 ---
 
-## 1. Tokens — `styles.css` `:root`
+## 1. Tokens - `styles.css` `:root`
 
 ### Surfaces & ink
 | Token | Value | Use |
@@ -64,7 +64,7 @@ relevant block rather than hardcoding a number.
 | `--text-5xl` / `--text-6xl` | `56px` / `64px` | Deck / display |
 | `--leading-none` … `--leading-relaxed` | `1.1` … `1.6` | Line heights |
 
-### Spacing — 4pt grid, numeric suffix is the *pixel* value
+### Spacing - 4pt grid, numeric suffix is the *pixel* value
 | Token | Px | Token | Px |
 | :--- | :--- | :--- | :--- |
 | `--space-0-25` | 2 | `--space-3` | 24 |
@@ -78,7 +78,7 @@ relevant block rather than hardcoding a number.
 
 ### Radii, borders, elevation, layout
 - Radii: `--radius-xs` 4, `--radius-sm` 6, `--radius-default` 8, `--radius-pill` 9999.
-- Borders: `--border-card` (3px), `--border-control` (2px), `--border-thin` (1px) — all `solid var(--ink-primary)`.
+- Borders: `--border-card` (3px), `--border-control` (2px), `--border-thin` (1px) - all `solid var(--ink-primary)`.
 - Shadows are **hard offsets, no blur**: `--shadow-xs` 4px, `--shadow-sm` 6px, `--shadow-md` 8px,
   `--shadow-lg` 12px, all `Npx Npx 0px var(--brand-aqua)`, with matching `-hover` / `-active` variants
   and `--shadow-note-dark`. They shrink at `max-width: 767px` automatically.
@@ -90,14 +90,14 @@ relevant block rather than hardcoding a number.
 
 ---
 
-## 2. Tool pages — the `.tool-shell` surface
+## 2. Tool pages - the `.tool-shell` surface
 
 Interactive tools (e.g. `projects/project-linkedin-credibility/`) do **not** use the paper palette.
 `<body class="tool-shell">` scopes a second token set in `decoder.css` and re-maps the shared tokens so
 header, footer, `.pill` and form controls inherit automatically.
 
 **The tool is four files, not one page.** `linkedin-credibility-decoder.html` is the shell (head tags, chrome,
-markup); `decoder.js` holds every model and render function (one `defer`red IIFE — `renderSharePreview()`,
+markup); `decoder.js` holds every model and render function (one `defer`red IIFE - `renderSharePreview()`,
 `shareLines`, the canvas `W`/`H`); `decoder.css` holds the `.tool-shell` token set; `sample-scores.csv` is the
 demo dataset, `fetch`ed at runtime with an inline fallback. Grep the JS, not just the HTML, when hunting for
 anything the tool renders.
@@ -115,7 +115,7 @@ anything the tool renders.
 
 **Rules for tool components**
 1. Style with `--tool-*` (surfaces, ink, borders) and the shared `--space-*` / `--text-*` / `--font-*` scales.
-   Do not hardcode `#ffffff` / `#1d1d1f` — it breaks dark mode.
+   Do not hardcode `#ffffff` / `#1d1d1f` - it breaks dark mode.
 2. Tints that need to adapt per theme use
    `color-mix(in srgb, <hue> N%, var(--tool-surface))` rather than a fixed hex.
 3. Dark mode is `:root[data-theme="dark"] .tool-shell`. The theme is resolved pre-paint by an inline
@@ -127,7 +127,7 @@ anything the tool renders.
 ### 2.1 Public URL, canonical & unfurl (the short domain)
 
 The LinkedIn tool's public URL is **`https://linkedin.carriemdesigns.com/`**. The file keeps its repo path
-(`projects/project-linkedin-credibility/linkedin-credibility-decoder.html`) — the short domain is a host or
+(`projects/project-linkedin-credibility/linkedin-credibility-decoder.html`) - the short domain is a host or
 redirect in front of it, not a move. Consequence: the long path must never appear in **user-facing copy or
 exported artifacts**, only in site nav (`projects.html`), the repo and this skill.
 
@@ -156,10 +156,10 @@ domain.
 **The unfurl image is generated, not hand-drawn.** `assets/media/og/linkedin-credibility-snapshot.png`
 (1600×1040) is a capture of the tool's own `#share-preview-canvas` in its **first-paint state** (whatever
 profile the init line loads), so the preview a visitor sees on LinkedIn is the exact artifact the tool
-exports. Regenerate it after any change to `renderSharePreview()` **or to the default profile** — otherwise
+exports. Regenerate it after any change to `renderSharePreview()` **or to the default profile** - otherwise
 the card, the `og:image:alt` text and the download all diverge. **The `og:image:width`/`height` meta
-must equal the canvas `W`/`H` constants**; the size is duplicated in three places — the `<canvas>`
-attributes in the HTML, the `W`/`H` constants in `decoder.js`, the `og:image:width`/`height` meta — and a
+must equal the canvas `W`/`H` constants**; the size is duplicated in three places - the `<canvas>`
+attributes in the HTML, the `W`/`H` constants in `decoder.js`, the `og:image:width`/`height` meta - and a
 mismatch silently crops or letterboxes the card.
 
 Serve the repo over HTTP (the canvas must be read same-origin), then drive headless Chrome at the canvas
@@ -181,7 +181,7 @@ Wait on `frame.contentDocument.fonts.ready` before reading the canvas, or the ca
 fonts. Delete the temp harness afterwards; `file` the PNG to confirm the pixel size.
 
 **Aspect ratio.** The card is landscape (1600×1040, ≈1.54:1) because that is what the tool exports; LinkedIn's
-large link card prefers 1.91:1 and letterboxes the difference. That is deliberate — a dedicated 1200×630
+large link card prefers 1.91:1 and letterboxes the difference. That is deliberate - a dedicated 1200×630
 variant would need its own render path and would drift from the export. Do not "fix" it by cropping the
 snapshot: the footer URL is the point of the image.
 
@@ -213,24 +213,24 @@ Grouped by role. All names verified against the stylesheet.
 | Chrome | `.site-header` (+`__inner`/`__standard`/`__deck`), `.site-nav__list`, `.site-nav__link`, `.menu-toggle`, `.brand-lockup` (+`__favicon`/`__text`/`__title`/`__subtitle`), `.site-footer` (+`__inner`/`__links`/`__roles`/`__roles-label`/`__signoff`), `.pill`, `.pill--cyan`, `.pill-list`, `.skip-link`, `.deck-switcher`, `.deck-back-link` |
 | Backgrounds | `.bg-graph-paper`, `.bg-ice`, `.bg-white`, `.paper-note-link` |
 
-**Page headings.** A page's top-level `<h1>` uses `.hero-h1` — `index.html`, `projects.html`, and
+**Page headings.** A page's top-level `<h1>` uses `.hero-h1` - `index.html`, `projects.html`, and
 `about.html` (`<h1 id="about-heading" class="hero-h1">`). In-page section headings use `.section-h2`
 (brand blue, `--text-3xl`). The two are not interchangeable: `.hero-h1` is `--ink-body` at `--text-5xl`,
 `.section-h2` is `--brand-primary` at `--text-3xl`, so swapping them silently changes size and ink.
-`contact.html` still has `<h1 class="section-h2">Reach out</h1>` — the one remaining page whose `<h1>`
+`contact.html` still has `<h1 class="section-h2">Reach out</h1>` - the one remaining page whose `<h1>`
 does not use `.hero-h1`.
 
 **Accent underlines wrap only the highlighted words.** `.underline-accent` is `display: inline-block` and
 its `.underline-accent__svg` is stretched to that box, so anything left inside the span gets underlined.
 Keep the rest of the phrase outside: `I'm Carrie Mah, a <span class="underline-accent">Product Design</span>
-Leader` — not `<span class="underline-accent">Product Design Leader</span>`.
+Leader` - not `<span class="underline-accent">Product Design Leader</span>`.
 
 **Layered hero portraits.** `.hero-portrait-card--secondary` overlaps the square hero image through a
 percentage `margin-top`, so the offset scales with the column rather than the viewport. `styles.css` sets it
 per breakpoint (`-52%` desktop, `-50%` at ≤991px, `-20%` at ≤767px); `index.html` raises the mobile value to
 `-34%` in a page-scoped `<style>` so the portrait's head crosses the hero image instead of sitting in the
 paper gap below it. `.media-frame` is `overflow: hidden`, so **never** translate `.media-frame__img` to
-create the overlap — the top of the portrait is clipped and a transparent strip appears at the bottom of
+create the overlap - the top of the portrait is clipped and a transparent strip appears at the bottom of
 the frame. Move the card (or the frame) instead; negative margins keep normal flow and leave the following
 grid untouched.
 
@@ -239,7 +239,7 @@ grid untouched.
 Reuse these before writing new CSS. Sections in the file: 1 tokens · 2 shared chrome · 3 theme toggle ·
 4 page shell · 5 step 01 upload · 6 step 02 dashboard · 7 step 03 positioning · 8 step 04 rubric ·
 8b disclosure · 9 utility & responsive. Note the page now runs five steps, while `decoder.css` groups
-their styles into four step sections — put new step styles in the nearest matching section rather than
+their styles into four step sections - put new step styles in the nearest matching section rather than
 appending a new one.
 
 > **This inventory churns.** The tool CSS has been refactored repeatedly (e.g. `.action-row__chips` and
@@ -257,7 +257,7 @@ appending a new one.
 | **KPI strip** | `.kpi-grid`, `.kpi-tile`, `.kpi-tile__label`, `.kpi-tile__value`, `.kpi-tile__meta` | 4-up → 2-up at 991px → 1-up at 600px |
 | **Bar + target** | `.metric-list`, `.metric-row`, `.metric-row__header`, `.metric-row__label`, `.metric-row__meta`, `.progress-track`, `.progress-fill(--aqua)`, `.delta-pill(--up)` | |
 | **Cluster rollup** | `.cluster-list`, `.cluster-row`, `.cluster-row__label`, `.cluster-row__value`, `.cluster-row__track`, `.target-tick` | `.target-tick` is an absolutely positioned 2px `--tool-ink` line marking the goal |
-| **Status chips** | `.chip`, `.chip--provisional`, `.chip--emerging`, `.chip--established`, `.chip--unscored` | Amber / pale aqua / aqua / dashed outline. Labels come from a `stabilityShort` map — chips show "Seen once", not "provisional" |
+| **Status chips** | `.chip`, `.chip--provisional`, `.chip--emerging`, `.chip--established`, `.chip--unscored` | Amber / pale aqua / aqua / dashed outline. Labels come from a `stabilityShort` map - chips show "Seen once", not "provisional" |
 | **Action rows** | `.action-list`, `.action-row`, `.action-row__head`, `.action-row__title-group`, `.action-row__title`, `.action-row__stats`, `.action-row__stat-group`, `.action-row__stat`, `.action-row__stat-label`, `.action-row__lever`, `.action-row__lever-label`, `.alias-note` | One prioritised recommendation per row |
 | **Gap table** | `.table-scroll`, `.gap-table`, `.gap-table td.num` | Wrap in `.table-scroll` for horizontal overflow |
 | **Explainers** | `.model-note` (2-col `<ul>`), `.muted-copy`, `.body-copy` | `.model-note strong` is `display:block` |
@@ -278,14 +278,14 @@ comm -23 \
 
 Reading the output:
 - **True positives** are real dead CSS (e.g. `.body-copy`, `.form-select` after the Step 3 refactor).
-- **False positives** are modifiers interpolated in JS — `chip--${t.stability}` only ever appears as
+- **False positives** are modifiers interpolated in JS - `chip--${t.stability}` only ever appears as
   `chip--`, so `chip--provisional` / `--emerging` / `--established` are always reported. Confirm by reading
   the render function. Grepping only the HTML made every JS-rendered class look dead, which is why
   `decoder.js` is in the pipeline.
 - `__`/`--` fragments written as shorthand inside this skill (`` `--1x1` ``, `` `--tenet` ``) are BEM
   modifiers, not tokens.
 
-Delete dead rules rather than leaving them "just in case" — the guard patterns above are cheap, but a
+Delete dead rules rather than leaving them "just in case" - the guard patterns above are cheap, but a
 stylesheet full of rules nobody applies makes the next refactor harder to read.
 
 ### 3.3 Portfolio gate & deck (`portfolio.css`, loaded after `styles.css`)
@@ -296,7 +296,7 @@ stylesheet full of rules nobody applies makes the next refactor harder to read.
 | Role | Classes | Notes |
 | :--- | :--- | :--- |
 | Gate shell | `.gate-page`, `.gate-layout`, `.gate-content`, `.gate-divider`, `.gate-secondary` | `.gate-page` is `min-height: calc(100vh - var(--header-height))`; `.gate-layout` is `1.25fr 1fr`, stacks at 991px |
-| Gate type | `.gate-h1` | Defined in **`styles.css`** (≈ line 290, with a 767px override), not in `portfolio.css` — look there first |
+| Gate type | `.gate-h1` | Defined in **`styles.css`** (≈ line 290, with a 767px override), not in `portfolio.css` - look there first |
 | Gate form | `.gate-form`, `.gate-form__row`, `.gate-input`, `.gate-error` | `.gate-form__row` goes column at 767px. `#gate-error` is **plain content**; `#gate-error-announce` is the sr-only live region (see §4.6) |
 | Notes cluster | `.notes-cluster`, `.paper-note`, `.paper-note--1/--2/--3`, `.paper-note--3-wrap`, `.paper-note-link` | Rotated notes via `transform`; `.paper-note-link` must stay `display: inline-block` (see §7) |
 | Deck chrome | `.deck-controls`, `.deck-controls__left/__center/__nav`, `.deck-scrubber` | Bottom bar; clearance via `--deck-controls-offset` |
@@ -309,14 +309,14 @@ stylesheet full of rules nobody applies makes the next refactor harder to read.
 (AES-256-GCM, PBKDF2-SHA256 600k iterations). It cannot be read, grepped, copy-audited, or restyled
 without `PORTFOLIO_PASSWORD`. Do not claim a deck-content fix is possible from the repo alone: edit the
 plaintext source and re-run `scripts/encrypt-slides.mjs <plaintext.html>`. Note that `portfolio.html`
-contains only the gate and the deck *shell* — a "Nutrien case study link" does not exist there. Nutrien
+contains only the gate and the deck *shell* - a "Nutrien case study link" does not exist there. Nutrien
 appears once, as a `<button class="deck-tab">` in the deck header. The header itself is **not** encrypted:
 the `← Home` link and the four `.deck-tab` buttons live in `portfolio.html`, and at ≤767px those tabs
 move into `#deck-nav` behind `#deck-menu-toggle`. The closing slide's "See more case studies" row is
 inside the encrypted payload, so it can only be styled through its stable `.slide-end__*` hooks in
-`portfolio.css` — do not try to edit its markup from the repo.
+`portfolio.css` - do not try to edit its markup from the repo.
 
-**Timeline pill — the duration is its own pill.** Never render the duration inside the eyebrow
+**Timeline pill - the duration is its own pill.** Never render the duration inside the eyebrow
 (`02 · Team Leadership · 7 months`). Structure is always:
 
 ```html
@@ -338,7 +338,7 @@ preserved verbatim; eyebrows without a duration (`06 · Learnings`) are untouche
 Consequences to respect:
 - The transform is idempotent (an eyebrow already inside `.slide-meta-row` is skipped), so a future
   re-encrypted payload may carry the split markup directly and nothing double-wraps.
-- Do **not** hand-write `.slide-meta-row` in `portfolio.html` — the deck markup is not there.
+- Do **not** hand-write `.slide-meta-row` in `portfolio.html` - the deck markup is not there.
 - Deleting the inline script silently reverts every slide to the combined eyebrow (and re-breaks the
   refresh restore, §6).
 
@@ -366,14 +366,14 @@ it **further down** until the shadow collapses flat. It never lifts up.
 
 **Never drive this with `transform: translate()`.** Two reasons, both visible to the user:
 1. A transform promotes the element to its own GPU layer, and text on a composited layer loses LCD
-   subpixel antialiasing — the label goes soft while it moves and can stay soft at rest.
+   subpixel antialiasing - the label goes soft while it moves and can stay soft at rest.
 2. These buttons sit at fractional layout offsets (e.g. `y: 413.90625`, `width: 307.296875`). A
    composited layer paints at that fraction instead of being pixel-snapped, so the glyphs blur.
 
 `top`/`left` is a paint-time offset: it is pixel-snapped, does not promote a layer, and does not affect
 sibling layout (relative positioning). Mid-transition the offset is fractional either way, but paint
 snapping keeps the text crisp. This is the whole reason the pattern looks different from the obvious
-`transform` implementation — do not "modernise" it back.
+`transform` implementation - do not "modernise" it back.
 
 Rules:
 - `.btn--tertiary` is excluded from the offset (text-only control, hover is colour + underline).
@@ -398,30 +398,30 @@ not get one.
 `.btn__arrow` is `inline-block` with `line-height: 1`, translating `translateX(2px)` on
 `.btn:hover` / `.btn:focus-visible`, reset under reduced motion. It stays in flow (`.btn` already has
 `gap: var(--space-1)`), so the hover nudge never reflows the label. Do **not** add it to the deck
-prev/next buttons — they already carry `←` / `→` as their label.
+prev/next buttons - they already carry `←` / `→` as their label.
 
 ---
 
 ## 4. WCAG 2.1 AA requirements
 
-1. **Alt text (1.1.1)** — every non-decorative image gets a concise description.
+1. **Alt text (1.1.1)** - every non-decorative image gets a concise description.
    `alt="Compliance SDK user flows, configuration panels, and verification screens for Fortis Games"`.
-2. **Decorative glyphs (1.1.1)** — emoji or icon spans paired with text take `aria-hidden="true"`.
+2. **Decorative glyphs (1.1.1)** - emoji or icon spans paired with text take `aria-hidden="true"`.
    External-link arrows need `<span class="sr-only"> (opens in a new tab)</span>`.
-3. **Landmarks (1.3.1)** — `<main id="main-content" tabindex="-1">` between `<header>` and `<footer>`,
+3. **Landmarks (1.3.1)** - `<main id="main-content" tabindex="-1">` between `<header>` and `<footer>`,
    preceded by `.skip-link`.
-4. **Focus (2.4.7)** — visible `:focus-visible` outline, minimum 2px `--brand-primary` (site) or
+4. **Focus (2.4.7)** - visible `:focus-visible` outline, minimum 2px `--brand-primary` (site) or
    `--tool-focus` (tool), `outline-offset: 2px`–`4px`.
-   **Portfolio exception:** `portfolio.css` §16 replaces the global 3px ring — controls get a 2px
+   **Portfolio exception:** `portfolio.css` §16 replaces the global 3px ring - controls get a 2px
    `--ink-primary` ring, nav items get a `--bg-cyan` tint + 3px bottom rule and **no** side borders or box
    outline. Keep those overrides in that one section. The label-only text underline used for mobile
    hover/active is **not** a focus indicator; `:focus-visible` must still paint the full-width rule.
-5. **Name/role/value (4.1.2)** — bars need `role="progressbar"` with `aria-valuemin` / `-max` / `-now` /
+5. **Name/role/value (4.1.2)** - bars need `role="progressbar"` with `aria-valuemin` / `-max` / `-now` /
    `-valuetext`; icon-only buttons need `aria-label`; toggles need `aria-pressed`.
-6. **Live regions (4.1.3)** — this rule is easy to get subtly wrong. The reference
+6. **Live regions (4.1.3)** - this rule is easy to get subtly wrong. The reference
    implementation is the portfolio password gate (`portfolio.html` + `script.js`).
 
-   **Never put interactive controls inside a live region** — the reader re-announces them. If the status
+   **Never put interactive controls inside a live region** - the reader re-announces them. If the status
    message needs a link, split it into two elements:
 
    ```html
@@ -446,37 +446,37 @@ prev/next buttons — they already carry `←` / `→` as their label.
      it, or a stale message can be resurrected.
    - **Escalation is by attempt count.** The gate announces the full sentence on the first failure and a
      shortened one on every failure after (`GATE_ERROR_FULL` / `GATE_ERROR_SHORT` in `script.js`). Reset
-     the counter on success only — not on `input`, or a user who retypes gets the long message forever.
-7. **Reduced motion (2.3.3)** — both stylesheets carry `@media (prefers-reduced-motion: reduce)`.
+     the counter on success only - not on `input`, or a user who retypes gets the long message forever.
+7. **Reduced motion (2.3.3)** - both stylesheets carry `@media (prefers-reduced-motion: reduce)`.
    Keep the block; add new animation to it, never outside it.
-8. **Hover on touch (2.5.1 / best practice)** — guard every `:hover` transform or shadow with
+8. **Hover on touch (2.5.1 / best practice)** - guard every `:hover` transform or shadow with
    `@media (hover: hover) and (pointer: fine)`. Without it a tap leaves the element stuck in its hover
    state on iOS. This is the established pattern in `styles.css` (`.menu-toggle`, `.brand-lockup`,
    `.hero-portrait-card--secondary`); follow it for any new hover effect.
-9. **Contrast** — body ink on surfaces is AAA. Muted text is AA at `--text-sm` and up; do not use
+9. **Contrast** - body ink on surfaces is AAA. Muted text is AA at `--text-sm` and up; do not use
    `--tool-ink-muted` for text below 12px unless it is decorative.
 
 ---
 
 ## 5. Breakpoints
 
-Three systems coexist — pick by page type. Only these widths exist in the codebase:
+Three systems coexist - pick by page type. Only these widths exist in the codebase:
 
-**Marketing pages (`styles.css`)** — `991px` and `767px` only.
+**Marketing pages (`styles.css`)** - `991px` and `767px` only.
 - `991px`: two-column grids collapse to `1fr`.
-- `767px`: mobile — padding, single-column hero, stacked testimonial/date rows, smaller `--shadow-*`.
+- `767px`: mobile - padding, single-column hero, stacked testimonial/date rows, smaller `--shadow-*`.
 - Page-scoped overrides are acceptable when a fix must not touch the shared stylesheet (e.g. the mobile
   hero-portrait overlap in `index.html`). Put them in a `<style>` in that page's `<head>`, scope the
   selector through the page's own class chain (`.hero-portraits .hero-portrait-card--secondary`), and use
   only 991/767.
 
-**Tool pages (`decoder.css`)** — `991px`, `767px`, `700px`, `600px`.
+**Tool pages (`decoder.css`)** - `991px`, `767px`, `700px`, `600px`.
 - `991px`: `.bento-dashboard` / `.strategy-grid` (2-col `1fr 1.15fr`) → `1fr`; `.kpi-grid` 4-up → 2-up.
 - `767px`: mobile spacing.
 - `700px`: compact control rows.
 - `600px`: `.kpi-grid` → 1-up.
 
-**Portfolio deck (`portfolio.css`)** — `1439px` / `1079px` height, `899px`, `767px`, `480px`.
+**Portfolio deck (`portfolio.css`)** - `1439px` / `1079px` height, `899px`, `767px`, `480px`.
 - `(max-width: 1439px), (max-height: 1079px)`: horizontal snap deck → vertical page scroll.
 - `899px`: deck card padding, type and grid compression.
 - `767px`: mobile deck header (Home + hamburger; tabs in `#deck-nav`), label-only nav underline,
@@ -490,7 +490,7 @@ Three systems coexist — pick by page type. Only these widths exist in the code
 Stacking rules of thumb:
 - Multi-column grids collapse to `1fr` at 991px.
 - `--shadow-*` already shrink below 767px; don't override them per-component.
-- Tables never wrap — wrap them in `.table-scroll`.
+- Tables never wrap - wrap them in `.table-scroll`.
 - Numerals in UI chrome use `--font-mono` so columns align.
 - Add new tool breakpoints only at the four tool widths above; keep new portfolio deck rules at
   1439 / 899 / 767 / 480.
@@ -502,9 +502,9 @@ Stacking rules of thumb:
 **Header/footer are single-source.** Markup lives only in `header.html` / `footer.html`; pages mount them
 with `<div data-include="header.html"></div>`. `script.js` renders them cache-first from
 `sessionStorage` (`carriemah_partial_v1:<src>`), then revalidates and swaps in place (the mounted root
-carries `data-partial-src`). Never paste a second copy into a page — edit the partial.
+carries `data-partial-src`). Never paste a second copy into a page - edit the partial.
 
-**Exception:** `portfolio.html` keeps its own header because it needs two variants —
+**Exception:** `portfolio.html` keeps its own header because it needs two variants - 
 `.site-header__standard` (locked, mirrors `header.html`) and `.site-header__deck` (unlocked deck chrome).
 Keep the standard variant in sync with the partial by hand; the deck variant is portfolio-only.
 
@@ -515,8 +515,8 @@ via `scrollIntoView({ behavior: 'smooth' })`.
 **Icon geometry.** An inline SVG must render 1:1 with its `viewBox` and use **even** stroke widths on
 **integer** coordinates: `viewBox="0 0 26 26"` at `26px`, `stroke-width="2"`, `y="7 13 19"`. A 24-unit
 viewBox at 26px scales by 1.083×, turning a 2.5 stroke into ~2.71px and putting every edge on a
-fractional pixel — the hamburger rendered blurry. All hamburger instances (`header.html`,
-`projects.html`, `portfolio.html` ×2 — standard + deck — and the tool page) carry the same 26/26
+fractional pixel - the hamburger rendered blurry. All hamburger instances (`header.html`,
+`projects.html`, `portfolio.html` ×2 - standard + deck - and the tool page) carry the same 26/26
 hamburger; keep them identical.
 
 **Mobile tap targets.** `.menu-toggle` is 48×48 with a 26px icon at ≤767px; `.site-nav__link` is ≥48px
@@ -537,7 +537,7 @@ tab-scoped in `carriemah_portfolio_session_password` so a refresh restores the d
 **A refresh must never paint the default state first.** `script.js` injects the decrypted markup and only
 then reads the saved position (`unlockPortfolio` → `setDeckUnlockedState(true)` → `readSavedPosition()`),
 and `buildScrubber()` builds the dots from the module-level `activeSlideIndex` *before* `goToSlide()`
-applies the saved slide. The authored default — case study 1, slide `01`, `Fortis` tab — is therefore the
+applies the saved slide. The authored default - case study 1, slide `01`, `Fortis` tab - is therefore the
 state that would render first: that is the "01 flash". The restore contract:
 
 - `portfolio.html` carries a page-scoped inline bootstrap that runs **while parsing** (after the deck
@@ -548,17 +548,17 @@ browser paints it**, so the restored deck/slide, the scrubber's `is-active`/`ari
 offset are applied as the first state ever rendered. Then `html.deck-position-restored` is added.
 - Until that class exists, the page-scoped `<style>` in `portfolio.html`
 (`html:not(.deck-position-restored) .deck-scrubber .scrubber-dot.is-active`) renders the dot as inactive.
-It is a backstop, not the mechanism — do not rely on it instead of applying the state.
+It is a backstop, not the mechanism - do not rely on it instead of applying the state.
 - Restore only runs when the tab will auto-unlock (`carriemah_portfolio_session_password` present); a
 manual unlock still starts at the gate / first slide. Never hardcode `is-active` + `aria-current` on a
-`.deck-tab` — the saved deck may be any of the four.
+`.deck-tab` - the saved deck may be any of the four.
 - Any new code path that reveals the deck must apply the restored position in the same task or in an
 observer microtask, never in `requestAnimationFrame` / `setTimeout`.
 
 ### 6.1 Page-scoped inline scripts & CSP
 
 `portfolio.html` is the only page with a `Content-Security-Policy` meta tag, and its `script-src` is
-`'self'` — an inline `<script>` is **blocked** unless its hash is listed. The restore bootstrap is allowed
+`'self'` - an inline `<script>` is **blocked** unless its hash is listed. The restore bootstrap is allowed
 by hash:
 
 ```html
@@ -574,13 +574,13 @@ node -e "const c=require('crypto'),f=require('fs');const s=f.readFileSync('portf
 ```
 
 One hash per inline script: adding a second inline block means adding a second `'sha256-…'` source.
-Other pages have no CSP — do not copy this pattern into them without also adding the meta tag and hash.
+Other pages have no CSP - do not copy this pattern into them without also adding the meta tag and hash.
 
-### 6.2 Analytics — Umami Cloud behind a gated loader
+### 6.2 Analytics - Umami Cloud behind a gated loader
 
 **There is no first-party collector.** `assets/js/analytics.js` owns **no network code**: it gates the
 Umami loader, then maps existing tagging onto `window.umami.track()`. Do not add `fetch` / `sendBeacon` /
-`keepalive` transports, and do not resurrect `/api/analytics/collect` — `scripts/check-leaks.mjs` fails
+`keepalive` transports, and do not resurrect `/api/analytics/collect` - `scripts/check-leaks.mjs` fails
 if either reappears.
 
 **The script tag is inert on purpose.** Every public page carries this in `<head>`, immediately *before*
@@ -594,16 +594,16 @@ the `analytics.js` line:
 `type="text/plain"` makes it a data block: the browser never fetches it. `analytics.js` clones it into a
 real `<script>` only after the guards pass (`navigator.doNotTrack`, `navigator.globalPrivacyControl`,
 `<html data-analytics-opt-out>`, and an http(s) origin), so an opted-out visitor makes **zero** requests to
-`cloud.umami.is`. A plain `defer` tag cannot honour this — `defer` delays execution, not download, so
+`cloud.umami.is`. A plain `defer` tag cannot honour this - `defer` delays execution, not download, so
 Umami would boot and send a pageview before any guard could run. Never drop `type="text/plain"` or
 `data-umami-gated`; `check-leaks` fails on an ungated tag and on a page that loads the bridge without one.
 
 **New page:** copy both lines from `index.html`, in that order, keeping the website id verbatim. Partials
-(`header.html`, `footer.html`) carry neither — scripts injected via `innerHTML` never execute.
+(`header.html`, `footer.html`) carry neither - scripts injected via `innerHTML` never execute.
 
 **`portfolio.html` is the deliberate exception.** It loads `assets/js/analytics.js` but carries **no**
 gated Umami tag: it is the NDA deck, and its CSP is `script-src 'self'` (§6.1), so `cloud.umami.is`
-could never load there anyway. `loadUmami()` finds no inert tag and returns early — the bridge is inert,
+could never load there anyway. `loadUmami()` finds no inert tag and returns early - the bridge is inert,
 zero requests, no CSP violation. `scripts/check-leaks.mjs:59` whitelists it via
 `UMAMI_TAG_EXEMPT_PAGES`. Do not "fix" this by adding the tag: that needs a `script-src` change and
 would send a pageview from the gated deck.
@@ -617,22 +617,22 @@ document.dispatchEvent(new CustomEvent('cm:analytics', { detail: { label, status
 ```
 
 One delegated capture-phase listener on `document` handles all of it, including controls built later in
-template strings. Never add per-element listeners, and never read `.value` — clicks on
+template strings. Never add per-element listeners, and never read `.value` - clicks on
 `input, textarea, select` are skipped entirely.
 
 **Labels** are page-prefixed snake_case: `home_`, `header_`, `nav_`, `footer_`, `projects_`, `about_`,
 `deck_`, `csv_`, `snapshot_`, `prompt_`, `goal_`, `action_`, `dup_`, `stale_`, `ai_`, `contact_`. The bridge
 lowercases and slugs them to `[a-z0-9_.:-]`, capped at 64 chars, so the Umami event name equals the
-attribute value. Keep them stable — renaming splits the event history in the dashboard.
+attribute value. Keep them stable - renaming splits the event history in the dashboard.
 
-**Payload** is exactly `label`, `path` (`location.pathname` only — no query string, no hash),
+**Payload** is exactly `label`, `path` (`location.pathname` only - no query string, no hash),
 `referrerHost` (first external host of the 30-minute session, or `direct`), `activeMs` (visible time, each
 idle gap capped at 30s), `scrollPercent`, and `status` when present. Plus two extra events:
 `scroll_depth` at 50/100 (only when the document is actually scrollable) and one `page_engagement`
 snapshot on first hide. **Never** send input values, CSV or topic content, passphrases, query strings or
-URL hashes — nothing that identifies a person.
+URL hashes - nothing that identifies a person.
 
-**`portfolio.html` is excluded** — its CSP is `script-src 'self'`, which blocks the Umami host, so its
+**`portfolio.html` is excluded** - its CSP is `script-src 'self'`, which blocks the Umami host, so its
 `data-analytics` attributes are inert. Enabling it would require adding `https://cloud.umami.is` to both
 `script-src` and `connect-src`; don't, unless asked.
 
@@ -643,7 +643,7 @@ gate enforces).
 
 The passphrase is not in this workspace, so `slides.enc.json` cannot be decrypted and the plaintext deck
 source is usually absent. Do **not** edit the payload to test something. Build a throwaway harness outside
-the repo instead — same page, same CSS, same `script.js`, synthetic payload:
+the repo instead - same page, same CSS, same `script.js`, synthetic payload:
 
 1. Copy into a scratch dir (`/tmp/…`, never inside the repo): `portfolio.html`, `styles.css`,
    `portfolio.css`, `script.js`, `assets/favicon.png`, `assets/logo.png`, `assets/js/analytics.js`, and a
@@ -657,7 +657,7 @@ the repo instead — same page, same CSS, same `script.js`, synthetic payload:
    literal in any staged file, and this skill is a staged file.
 3. Encrypt it into the harness `assets/data/slides.enc.json` with the envelope `script.js` expects:
    `{ v: 1, kdf: 'PBKDF2-SHA256', iter: 600000, salt, iv, ct }` (base64; AES-256-GCM with the auth tag
-   appended to the ciphertext). **Keep that generator in the scratch dir** — `scripts/encrypt-slides.mjs`
+   appended to the ciphertext). **Keep that generator in the scratch dir** - `scripts/encrypt-slides.mjs`
    resolves its output to the repo root and silently overwrites the real payload.
 4. Serve the scratch dir (`python3 -m http.server`) and drive headless Chrome over CDP
    (`--headless=new --remote-debugging-port=…`, `Target.createTarget` + `Emulation.setDeviceMetricsOverride`).
@@ -699,7 +699,7 @@ Check any rule that sets `padding` on an `<a>`, `<span>`, `<em>` or `<strong>` w
 
 ### 7.2 Scroll containers must not use plain `flex-end`
 
-`justify-content: flex-end` plus `overflow-x: auto` makes the **leading** items permanently unreachable —
+`justify-content: flex-end` plus `overflow-x: auto` makes the **leading** items permanently unreachable - 
 `scrollLeft` cannot go negative, so the first tab or card can never be scrolled into view. Use the `safe`
 keyword, which falls back to `flex-start` exactly when overflow would clip:
 
@@ -711,13 +711,13 @@ keyword, which falls back to `flex-start` exactly when overflow would clip:
 
 Stacked box spacing multiplies. A card with `padding-bottom: 32px` followed by a grid with
 `margin-top: 48px` reads as an **80px** gap, not 48. Likewise the last `.section` on a page contributes
-`padding-block: 80px` *on top of* the footer's `padding-block: 48px` — 128px of dead paper at the page end.
+`padding-block: 80px` *on top of* the footer's `padding-block: 48px` - 128px of dead paper at the page end.
 
 When a gap looks wrong, measure the sum of the two contributing boxes before changing either one. Prefer
 scoping the trim to the page that needs it via a unique section id (`#testimonials` exists only on
 `about.html`) rather than editing the shared `.section` rhythm, which every page depends on.
 
-For a CTA that sits inside a padded flex column, do not invent an arbitrary margin — match the column's own
+For a CTA that sits inside a padded flex column, do not invent an arbitrary margin - match the column's own
 `gap`, then add explicit `margin-bottom` for breathing room below:
 
 ```css
@@ -736,7 +736,7 @@ For a CTA that sits inside a padded flex column, do not invent an arbitrary marg
   `carriemdesigns.com/projects/project-linkedin-credibility/linkedin-credibility-decoder.html`. That long
   path is a repo location, not a link to hand someone (§2.1).
 - **No mid-sentence hard wraps in prose markup.** A newline inside a paragraph collapses to one space and
-  renders fine, but it makes the source hard to read and easy to mis-edit — keep a sentence on one line.
+  renders fine, but it makes the source hard to read and easy to mis-edit - keep a sentence on one line.
 - **Trailing whitespace is invisible and untracked.** When auditing for it, use `grep -nE '[[:space:]]+$'`.
   **BSD/macOS `grep` treats `\t` inside a bracket expression as a literal `t`**, so the tempting
   `grep -E '[ \t]+$'` produces false positives on any line ending in `t` (e.g. `<input`). Use the POSIX
@@ -753,10 +753,10 @@ Three directories, three roles. Getting this wrong either ships 6.9 MB homepages
 | `assets/media/` | **Originals** (tracked). PNG/JPG stills, `.mov` deck video | ~253 MB |
 | `assets/media/opt/` | **Derivatives**, generated. AVIF + WebP at 640w/1280w; MP4 + WebM + poster | ~27 MB |
 | `assets/data/media-optimized.json` | **Manifest** mapping original → derivatives (27 images + 13 videos = 40 entries, 147 files) | 16 KB |
-| `assets/media/og/` | **Social preview** images (`og:image` / `twitter:image`). Hand-placed, **not** derivatives | — |
+| `assets/media/og/` | **Social preview** images (`og:image` / `twitter:image`). Hand-placed, **not** derivatives | - |
 
 Regenerate with `./scripts/optimize-media.sh`. It re-encodes everything, including all 253 MB of
-video — do not run it casually. Originals are never modified or deleted.
+video - do not run it casually. Originals are never modified or deleted.
 
 ### 8.1 Manifest shape
 
@@ -768,7 +768,7 @@ normalises with `mediaKey()` / `mediaBase()`.
 "videos": { "case-study-02/x.mov": { "mp4": "opt/…mp4", "webm": "opt/…webm", "poster": "opt/…webp" } }
 ```
 
-### 8.2 Images — two delivery paths
+### 8.2 Images - two delivery paths
 
 **Hand-written `<picture>`** (index.html, all 6 images). Native format fallback, no JS needed:
 
@@ -780,10 +780,10 @@ normalises with `mediaKey()` / `mediaBase()`.
 </picture>
 ```
 
-**JS `srcset`** — `initOptimizedMedia()` covers any `img[src]` the markup didn't wrap. Two rules here:
+**JS `srcset`** - `initOptimizedMedia()` covers any `img[src]` the markup didn't wrap. Two rules here:
 
 1. **`srcset` has no format fallback.** Unlike `<picture>`, you cannot list AVIF and WebP in one
-   `srcset`. The format must be chosen once, up front, which is what `supportsAvif()` does — it decodes a
+   `srcset`. The format must be chosen once, up front, which is what `supportsAvif()` does - it decodes a
    cached 2x2 AVIF data URI. Do not hand-copy that base64; generate one with
    `ffmpeg -f lavfi -i color=c=gray:s=2x2 -frames:v 1 -c:v libaom-av1 -still-picture 1 probe.avif`.
 2. **Never wrap `img` in `<picture>` programmatically.** `portfolio.css` uses
@@ -795,7 +795,7 @@ normalises with `mediaKey()` / `mediaBase()`.
 
 Measured: index.html 6.90 MB → 0.28 MB (**96%**), about.html 2.44 MB → 0.16 MB (**94%**).
 
-### 8.3 Video — always the derivative
+### 8.3 Video - always the derivative
 
 `initOptimizedMedia()` rewrites each `<video>` to three sources, **original last**:
 
@@ -812,14 +812,14 @@ in the deck. 226 MB of `.mov` becomes 7.4 MB.
 the swap to ≤767px or `saveData`/2g, which left desktop visitors pulling individual 55 MB `.mov`
 files on deck playback. The `preload="metadata"` attribute is still set.
 
-`.mov` originals are referenced **only** from the encrypted deck payload — no marketing page touches
+`.mov` originals are referenced **only** from the encrypted deck payload - no marketing page touches
 them, so they never load unless someone unlocks the deck.
 
 ### 8.4 Known gaps
 
 - `about-polaroid-01/03/04.png` have no derivatives (they are not in `<picture>`, so they use the JS
   path, which needs a manifest entry). Total 0.21 MB, so the impact is negligible.
-- `srcset` candidates are AVIF **or** WebP, never both — the probe picks one for the whole page.
+- `srcset` candidates are AVIF **or** WebP, never both - the probe picks one for the whole page.
 
 ---
 
@@ -835,7 +835,7 @@ node scripts/check-leaks.mjs
 
 **Scope.** Leak patterns scan `portfolio.html`, `script.js`, git-staged files **and every tracked text
 file** (2026-12-05). The tracked-file sweep exists because a passphrase committed in an earlier push is
-still published — staging-only scanning never sees it again. That is exactly how the 2026-12-04 leak
+still published - staging-only scanning never sees it again. That is exactly how the 2026-12-04 leak
 shipped (`resume/resume.html` carried the deck passphrase and was publicly fetchable). The Umami gate
 (§6.2) walks **every** `.html` file on disk, staged or not, so an ungated tag fails immediately.
 
@@ -852,12 +852,12 @@ const FORBIDDEN_SLIDE_PATTERNS = [ /* structural deck markers only */ ];
 **Never add a case-study title to this list.** The public marketing pages and the resume legitimately
 name the same projects, so a prose pattern matches `index.html` / `resume/resume.html` and makes the
 gate impossible to pass on a full staging. `"Scaling Global Compliance Infrastructure"` and
-`"Conversational AI"` were removed for exactly this reason — a leak is pasted deck **markup**, not a
+`"Conversational AI"` were removed for exactly this reason - a leak is pasted deck **markup**, not a
 project title.
 
 It also enforces:
 - The Umami tag stays `type="text/plain"` + `data-umami-gated` on every page that ships it, so an
-  opted-out visitor never downloads it (`portfolio.html` is exempt — its CSP blocks the host).
+  opted-out visitor never downloads it (`portfolio.html` is exempt - its CSP blocks the host).
 - No `.map` file is staged or present in the workspace.
 - No passphrase literal or known passphrase hash appears in a scanned file. Hashes of every known
   passphrase live in `FORBIDDEN_PASSWORD_HASHES`; add a new one whenever the deck passphrase changes
@@ -868,11 +868,11 @@ It also enforces:
 The deck passphrase unlocks NDA-protected client work. Treat any tracked file as public: GitHub Pages
 serves the whole branch (`.nojekyll` + `CNAME`), so "nothing links to it" is not protection.
 
-- Public resume copy says `[email for password]` — **never** the passphrase.
+- Public resume copy says `[email for password]` - **never** the passphrase.
 - `resume/resume.html` and `resume/resume.css` are gitignored: the print master is local-only, the
   published artifact is `resume/mah-carrie_resume-2026.pdf`. Do not re-track them.
 - Never put the passphrase in a page, PDF, commit message, issue, PR body or screenshot.
-- If it does leak: **rotate the passphrase first**, then clean up. Rewriting history is secondary —
+- If it does leak: **rotate the passphrase first**, then clean up. Rewriting history is secondary - 
   the value has already been served.
 
 ### 9.2 Copy gate
@@ -882,18 +882,18 @@ grep -rniE "eprivacy|\balway\b" --include=*.html --include=*.css --include=*.js 
 ```
 
 Note `\balway\b` does **not** match "Always" (no word boundary between `y` and `s`), so the brand
-"Always Be Creative Club" passes. There is no regression script for this — see §7.4.
+"Always Be Creative Club" passes. There is no regression script for this - see §7.4.
 
 ### 9.3 Git hygiene
 
 `.gitignore` covers `.DS_Store`, `.env*`, `decks.html`, `*.enc.txt` and `*.map`, plus `__private/`
 (the local-only home for the plaintext decks, references, agent working notes and harness run logs)
-and `.tmp-og/`. The plaintext deck source is gitignored by design — never commit it, and never edit
+and `.tmp-og/`. The plaintext deck source is gitignored by design - never commit it, and never edit
 `assets/data/slides.enc.json` directly (§3.3).
 
 **`__private/` is never committed.** GitHub Pages publishes the whole branch (`.nojekyll` + `CNAME`), so
-anything committed is fetchable at `carriemdesigns.com/<path>`. Agent reports quote internals —
-`sessionStorage['carriemah_portfolio_session_password']`, NDA deck mechanics, the CSP hash recipe — so
+anything committed is fetchable at `carriemdesigns.com/<path>`. Agent reports quote internals - 
+`sessionStorage['carriemah_portfolio_session_password']`, NDA deck mechanics, the CSP hash recipe - so
 they stay local. The durable record is the board's `findings_summary` / `board.jsonl`; the report is only
 a rendering of it. Same reasoning for `.tmp-og/` (recreated by the OG script) and harness run logs.
 
@@ -926,14 +926,14 @@ paths and review `git diff` per file.
 - [ ] Scroll containers with `overflow-x: auto` use `safe` alignment, not plain `flex-end`.
 - [ ] Heading hierarchy: page `<h1>` is `.hero-h1`, in-page headings are `.section-h2`.
 - [ ] `.underline-accent` wraps only the highlighted words (its SVG stretches to the whole span).
-- [ ] No `transform` on `.media-frame__img` — the frame is `overflow: hidden` and will clip it.
+- [ ] No `transform` on `.media-frame__img` - the frame is `overflow: hidden` and will clip it.
 - [ ] Tool page with a short domain carries `canonical` + `og:url` on the short domain and an absolute
       `og:image` on `carriemdesigns.com`; the image file exists at that exact path (§2.1).
 - [ ] Regenerated the unfurl PNG if `renderSharePreview()` changed (§2.1).
 - [ ] No long `…/projects/project-linkedin-credibility/linkedin-credibility-decoder.html` string in
       user-facing copy or in an exported artifact.
 - [ ] Tag balance verified after structural edits.
-- [ ] **Verify rendered output by reading the DOM, not by trusting a `--dump-dom` capture** — it does not
+- [ ] **Verify rendered output by reading the DOM, not by trusting a `--dump-dom` capture** - it does not
       serialize `<textarea>.value`, so filled prompts look empty.
 - [ ] Keyboard-only pass: skip link, focus rings, no traps.
 - [ ] Every inline SVG renders 1:1 with its `viewBox` (integer coords, even stroke width).
@@ -947,7 +947,7 @@ paths and review `git diff` per file.
 - [ ] No second copy of the header/footer markup exists outside the partials (portfolio's two-variant
       header is the documented exception, §6).
 - [ ] `portfolio.html`: the `'sha256-…'` in the CSP meta matches the current inline script bytes (§6.1).
-- [ ] Refresh with a saved deck/slide paints that deck/slide first — check both the stacked vertical mode
+- [ ] Refresh with a saved deck/slide paints that deck/slide first - check both the stacked vertical mode
       (`<1440px` wide or `<1080px` tall) and the XL horizontal mode. No `01` frame.
 - [ ] Deck slides show the duration as its own `.slide-timeline` pill beside the `.slide-eyebrow`, not
       appended after `·` (§3.3).
@@ -955,15 +955,15 @@ paths and review `git diff` per file.
       `assets/data/slides.enc.json` is byte-identical to `HEAD` unless the plaintext source was available.
 - [ ] New image: original in `assets/media/`, derivatives regenerated, manifest entry present, and a
       `<picture>` with AVIF + WebP `<source>`s where the markup is hand-written (§8.2).
-- [ ] No `img` is wrapped in `<picture>` at runtime — direct-child selectors like
+- [ ] No `img` is wrapped in `<picture>` at runtime - direct-child selectors like
       `.product-media__composite > .product-media__img` break silently (§8.2).
 - [ ] `<video>` lists MP4 + WebM with the original as the **last** `<source>`; no viewport/connection
       gate on the swap (§8.3).
-- [ ] `assets/media/og/` refreshed when a page's social preview changes — it is not a derivative (§8).
-- [ ] `node scripts/check-leaks.mjs` run **after** `git add` — it only sees staged files (§9.1).
-- [ ] No case-study **title** in `FORBIDDEN_SLIDE_PATTERNS` — only structural deck markers (§9.1).
+- [ ] `assets/media/og/` refreshed when a page's social preview changes - it is not a derivative (§8).
+- [ ] `node scripts/check-leaks.mjs` run **after** `git add` - it only sees staged files (§9.1).
+- [ ] No case-study **title** in `FORBIDDEN_SLIDE_PATTERNS` - only structural deck markers (§9.1).
 - [ ] Copy gate `grep -rniE "eprivacy|\balway\b"` is empty (§9.2).
-- [ ] Nothing under `__private/`, `.tmp-og/` or `decks.html` is staged — those are local
+- [ ] Nothing under `__private/`, `.tmp-og/` or `decks.html` is staged - those are local
       artifacts, and GitHub Pages would publish them (§9.3).
 - [ ] No dead CSS rules.
 - [ ] New page: the gated Umami tag sits immediately before `assets/js/analytics.js` in `<head>`, with
@@ -971,7 +971,7 @@ paths and review `git diff` per file.
 - [ ] Every new interactive control carries a `data-analytics` label using the page's prefix; none is a
       raw user value and none exceeds 64 chars.
 - [ ] Nothing analytics-bound is derived from an input, CSV/topic content, passphrase, query string or
-      hash — check the properties passed to `umami.track()`.
+      hash - check the properties passed to `umami.track()`.
 - [ ] `node scripts/check-leaks.mjs` passes; it fails on an ungated Umami tag, a page that loads the bridge
       without one, or a resurrected `/api/analytics/collect` / `sendBeacon` transport.
 
@@ -982,7 +982,7 @@ paths and review `git diff` per file.
 Static reading proves markup; it does not prove a 48px tap target or a heading that "matches". These
 are the checks that actually settle a layout task.
 
-### 11.1 Serve over HTTP — `file://` cannot do includes
+### 11.1 Serve over HTTP - `file://` cannot do includes
 
 Every page mounts its header/footer through `fetch()` on `[data-include]`, which `file://` blocks. Open
 the files directly and the header and footer are simply missing, which looks like a bug you introduced.
@@ -1032,7 +1032,7 @@ Then delete the `_probe_*.html` files. This is how these were settled in practic
 | hamburger ≥44px? | `.menu-toggle` `48x48`, svg `26x26` |
 | nav eating the first tap? | `#primary-nav` `disp=none` when closed |
 | transition delaying the tap? | `tr=color, border-color` (no `transform`) |
-| about heading matches projects? | both `hero-h1`, `56px`/`700`/Poppins — identical |
+| about heading matches projects? | both `hero-h1`, `56px`/`700`/Poppins - identical |
 | footer on every page? | `.site-footer` count `1`, `data-include` placeholders `0` |
 
 ### 11.3 `--dump-dom` does not serialize property state
@@ -1060,7 +1060,7 @@ appeared and vanished, and `scripts/check-copy.mjs` was **deleted after being ru
 trust a file listing taken earlier: re-`ls` / re-`grep` immediately before you rely on a path, and say
 which snapshot a claim came from.
 
-**`git diff` can fail here** — `Bus error: 10`, `fatal: mmap failed`, `short read while indexing`. Work
+**`git diff` can fail here** - `Bus error: 10`, `fatal: mmap failed`, `short read while indexing`. Work
 around it by materialising the baseline instead of diffing the index:
 
 ```bash
@@ -1068,7 +1068,7 @@ git show HEAD:styles.css > /tmp/head/styles.css && diff /tmp/head/styles.css sty
 ```
 
 **Proving a test failure is not yours:** check out clean HEAD into a throwaway worktree and run it there.
-If it fails identically, it is pre-existing — say so with the evidence rather than "fixing" it.
+If it fails identically, it is pre-existing - say so with the evidence rather than "fixing" it.
 
 ```bash
 git worktree add -f /tmp/head-check HEAD && (cd /tmp/head-check && node test/run.mjs)
