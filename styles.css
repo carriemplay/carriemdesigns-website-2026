@@ -6,6 +6,9 @@
   --bg-paper: #faf9f5;
   --grid-line: rgba(216, 214, 208, 0.55);
   --grid-line-subtle: rgba(218, 217, 213, 0.3);
+  /* Dotted-grid paper hue: brand blue at 13% — one token so the case-card
+     mat and the media placeholder dots re-tint together. */
+  --dot-grid: color-mix(in srgb, var(--brand-primary) 13%, transparent);
   --surface-white: #ffffff;
   --bg-ice: #f0fbff;
   --bg-cyan: #cef8fd;
@@ -928,7 +931,7 @@ body.is-deck-unlocked .site-header__deck {
   gap: var(--space-1);
   padding: var(--space-2);
   text-align: center;
-  background-image: radial-gradient(rgba(8, 72, 135, 0.1) 1px, transparent 1px);
+  background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
   background-size: var(--space-2) var(--space-2);
 }
 
@@ -1203,9 +1206,8 @@ body.is-deck-unlocked .site-header__deck {
   border: 1px solid var(--grid-line-subtle);
   border-radius: var(--radius-default);
   background-color: var(--bg-ice);
-  /* Same dotted-grid paper as .media-frame__placeholder so the backdrop matches
-     the loading state; PNG transparent areas reveal the dots, not a flat block. */
-  background-image: radial-gradient(rgba(8, 72, 135, 0.1) 1px, transparent 1px);
+  /* Dotted-grid paper behind the preview (--dot-grid token = brand blue 13%). */
+  background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
   background-size: var(--space-2) var(--space-2);
   background-position: 0 0;
 }
@@ -1295,9 +1297,12 @@ body.is-deck-unlocked .site-header__deck {
     padding: var(--space-2);
     gap: var(--space-3);
   }
-  /* Let the preview breathe wider than the card padding without touching the screen edge. */
+  /* The preview sits at the card's content position: its gutter equals the
+     16px card padding, so the mat aligns with the text column. (An earlier
+     negative margin bled the mat past the padding and ran it flush to the
+     screen edge — the bleed is gone, the padding does the insetting.) */
   .case-card__visual {
-    margin-inline: calc(var(--space-2) * -1);
+    margin-inline: 0;
   }
   .case-card__mat {
     padding: var(--space-1);

@@ -33,6 +33,7 @@ relevant block rather than hardcoding a number.
 | `--surface-placeholder` | `#e4f8f1` | Image placeholders |
 | `--grid-line` | `rgba(216,214,208,.55)` | Decorative grid |
 | `--grid-line-subtle` | `rgba(218,217,213,.3)` | Fainter grid variant |
+| `--dot-grid` | `color-mix(in srgb, var(--brand-primary) 13%, transparent)` | Dotted-grid paper dots (case-card mat, media placeholder) |
 | `--ink-primary` | `#1f2427` | Body + heading ink (AAA on light) |
 | `--ink-body` | `#35383a` | Long-form body copy |
 | `--ink-muted` | `#4b565d` | Metadata, captions |
