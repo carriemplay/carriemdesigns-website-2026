@@ -336,6 +336,22 @@
         }
       ]
     },
+    "og/linkedin-credibility-snapshot.png": {
+      "width": 1600,
+      "height": 1040,
+      "sources": [
+        {
+          "w": 640,
+          "webp": "opt/og/linkedin-credibility-snapshot-640.webp",
+          "avif": "opt/og/linkedin-credibility-snapshot-640.avif"
+        },
+        {
+          "w": 1280,
+          "webp": "opt/og/linkedin-credibility-snapshot-1280.webp",
+          "avif": "opt/og/linkedin-credibility-snapshot-1280.avif"
+        }
+      ]
+    },
     "case-study-01/case-study-01_04-2.1before.jpg": {
       "width": 2774,
       "height": 1560,

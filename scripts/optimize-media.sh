@@ -49,7 +49,7 @@ while IFS= read -r -d '' src; do
       cwebp -quiet -q 80 -resize "$target" 0 "$src" -o "$webp"
     fi
     if [ ! -s "$avif" ]; then
-      magick "$src" -auto-orient -resize "${target}x" -strip -quality 55 "$avif"
+      magick "$src" -auto-orient -resize "${target}x" -strip -quality 78 "$avif"
     fi
     variants+=("$target:$webp:$avif")
   done
