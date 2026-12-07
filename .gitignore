@@ -18,6 +18,11 @@ decks.html
 # OG image build scaffolding
 .tmp-og/
 
+# Agent working notes - local only, never published.
+# Audit reports live in __private/reports/. .nojekyll means Pages serves every tracked
+# file, so a stray reports/ at the root would be public; this is the net for that.
+reports/
+
 # Resume print master: local-only source, never published.
 # The public artifact is resume/mah-carrie_resume-2026.pdf, linked from index.html and footer.html.
 resume/resume.html
