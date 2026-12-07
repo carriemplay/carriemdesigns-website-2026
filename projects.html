@@ -10,13 +10,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="stylesheet" href="styles.css">
+  <!-- Page-scoped: the Work in Progress shelf. -->
+  <link rel="stylesheet" href="assets/css/projects-wip.css">
+  <!-- The shared feedback widget. Its trigger is the real feedback form; the
+       Work in Progress button below is a second door into it. -->
+  <link rel="stylesheet" href="assets/css/feedback.css">
   <!-- Umami Cloud (cookie-less). Kept inert as a data block so an opted-out visitor
        never downloads it: assets/js/analytics.js promotes it to a real script only
        when DNT / GPC / data-analytics-opt-out / HTTP(S) all pass. -->
   <script defer type="text/plain" src="https://cloud.umami.is/script.js" data-website-id="6bdd338c-0935-4bd1-aac1-05a1deab62cf" data-do-not-track="true" data-umami-gated></script>
   <script src="/assets/js/analytics.js" defer></script>
 </head>
-<body class="bg-graph-paper">
+<body class="bg-graph-paper" data-fb-status-note="i'm still refining this workflow as i better understand the technical capabilities of how to make this feedback mechanism easy for a user. Hosting this site on github as a static website has a ton of limitations!">
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <header class="site-header" role="banner">
@@ -73,7 +78,8 @@
               </svg>
             </span>
           </h1>
-          <p class="hero-subhead">I'm all for empowering people's technical literacy and AI fluency. Instead of handing you GPT wrappers, play around with these tools. I'm focused on simple design, privacy (I don't want your data) and no AI slop - I make sure to test and edit whatever the various AI models produce because I believe human creativity can be retained with thoughtful AI use.</p>
+          <p class="hero-subhead">I'm all for empowering people's technical literacy and AI fluency. 
+            Instead of handing you GPT wrappers, play around with these tools. I focus on simple design, privacy (I don't want your data) and no AI slop - I make sure to test and edit whatever the various AI models produce, because I believe human creativity can be retained while thoughtfully using AI.</p>
         </div>
       </div>
     </section>
@@ -170,6 +176,44 @@
       </div>
     </section>
 
+    <!-- WORK IN PROGRESS -->
+    <section class="section bg-ice" id="work-in-progress" aria-labelledby="wip-heading">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-header__copy">
+            <h2 id="wip-heading" class="section-h2">Work in progress</h2>
+            <p class="lead-copy">Things I'm still building that aren't quite finished or polished. But in the spirit of experimentation and building in public, you can poke at them and suggest improvements.</p>
+          </div>
+        </div>
+
+        <div class="wip-grid">
+          <article class="principle-card wip-card" data-fb-target data-feedback-name="Work in progress — feedback form">
+            <span class="pill pill--cyan">WIP &middot; Website feedback form</span>
+            <h3 class="card-h3">Leaving tailored feedback</h3>
+            <p>Instead of asking AI to sift through paragraphs of feedback, I wanted to create a low-effort 
+              feedback mechanism like Figma, while producing a Github issue that I can investigate.</p>
+            <p>Point at what's wrong and type a note without cumbersome steps. Right now it opens Github, so I'm exploring 
+              a better experience so you don't have to worry about the format (this one's still WIP).</p>
+            <div class="wip-card__foot">
+              <button type="button" class="btn btn--secondary btn--compact" data-wip-feedback-open data-analytics="projects_feedback_status">Try feedback status</button>
+            </div>
+          </article>
+
+          <article class="principle-card principle-card--tenet wip-card" data-fb-target data-feedback-name="Work in progress — site and deck">
+            <span class="pill">WIP &middot; Website case studyk</span>
+            <h3 class="card-h3">Building a Staff-level Design Portfolio with AI</h3>
+            <p>In the past, I created my design portfolio by code, site builders like Webflow, Figma decks, and Google Docs.
+              Each have tradeoffs in setup effort, maintainability, and shareability.</p>
+            <p>I started from existing artifacts (PDF porfolio and website branding) then used Lovable to generate website design approaches. After reaching my token limit, I used Gemini, a local LLM, and many human hours to refine.</p>
+            <p>While I continue refining this case study, I'm focusing on high priority items on my todo list...add a feedback request if you'd like me to prioritize this!</p>
+            <!-- <div class="wip-card__foot">
+              <a href="projects/project-ai-workflow-system/ai-workflow-walkthrough.html" class="btn btn--secondary btn--compact" data-analytics="projects_open_walkthrough">Read the walkthrough</a>
+            </div> -->
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- MORE INITIATIVES & EXPERIMENTS -->
     <section class="section bg-graph-paper" aria-labelledby="more-projects-heading">
       <div class="container">
@@ -219,5 +263,7 @@
   <div data-include="footer.html"></div>
 
   <script src="script.js"></script>
+  <script src="assets/js/feedback.js" defer></script>
+  <script src="assets/js/projects-wip.js" defer></script>
 </body>
 </html>

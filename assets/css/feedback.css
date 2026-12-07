@@ -1,0 +1,1369 @@
+/*!
+ * Interactive feedback widget — styles
+ * ---------------------------------------------------------------------------
+ * Visual direction: APPLE-HIG HYBRID. HIG structure (frosted surfaces, grouped
+ * inset lists, hairline separators, 14/10px radii, soft shadows) carrying this
+ * site's own brand accents: #084887 (brand-primary) and #80dfe8 (brand-aqua).
+ * Deliberately neither full HIG nor pure neo-brutalist: the single brutalist
+ * remnant is the 4px aqua hard offset inside --fb-shadow.
+ *
+ * Scope: every rule is scoped to .cm-feedback (the widget's own subtree) except
+ * the one documented page-level inspect-cursor block in section 17.
+ *
+ * THEME: ALWAYS LIGHT. The dark token set is shipped INERT behind
+ * .cm-feedback[data-fb-theme="dark"] (section 2). feedback.js never sets that
+ * attribute — it exists only so a future dark site theme can opt in.
+ *
+ * HIGHLIGHTING: done by positioning two fixed, pointer-events:none layers,
+ * #fb-selection-overlay and #fb-selection-tag, which feedback.js places with
+ * inline styles. This file must NOT pad, offset or size them, and must never
+ * mutate a page element's border/outline/padding. The old hover-class approach
+ * (a class written onto the page element) is gone and must not come back.
+ *
+ * Note: this comment deliberately does not spell out that removed class name.
+ * Board gates grep repo-wide for retired identifiers, and a comment containing
+ * the literal would fail such a gate while describing its own absence.
+ *
+ * CSP: loaded as an external stylesheet from /assets/css/. portfolio.html:7
+ * allows style-src 'self' plus Google Fonts, so no @import, no remote url(),
+ * no font-face here. No inline event-handler attributes anywhere.
+ */
+
+/* =========================================================== 1. TOKENS ==== */
+
+.cm-feedback {
+  /* Surfaces */
+  --fb-surface: rgba(255, 255, 255, 0.72);
+  --fb-surface-solid: #ffffff;
+  --fb-canvas: #f5f5f7;
+
+  /* Lines. --fb-hairline is decorative (1.22:1) and is used only between
+     grouped-inset rows; --fb-control-border is the boundary of an interactive
+     control and measures 3.16:1 on the frosted surface (WCAG 1.4.11). */
+  --fb-hairline: rgba(0, 0, 0, 0.09);
+  --fb-control-border: #8a8f94;
+
+  /* Ink */
+  --fb-ink: #1d1d1f;
+  --fb-ink-muted: #5b6469;
+
+  /* Brand */
+  --fb-accent: var(--brand-primary, #084887);
+  --fb-accent-ink: #ffffff;
+  --fb-aqua: var(--brand-aqua, #80dfe8);
+  --fb-aqua-tint: rgba(128, 223, 232, 0.18);
+
+  /* Shape & depth */
+  --fb-radius: 14px;
+  --fb-radius-row: 10px;
+  --fb-blur: saturate(180%) blur(20px);
+  --fb-shadow: 0 20px 48px rgba(0, 0, 0, 0.16), 0 4px 12px rgba(0, 0, 0, 0.08);
+  --fb-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+  /* State colours, all >= 4.5:1 on the frosted surface */
+  --fb-ok: #0f6b7a;      /* 5.99:1 */
+  --fb-warn: #7a4a00;    /* 7.27:1 */
+  --fb-error: #a3231b;   /* 7.25:1 */
+
+  /* Pin colours — the existing AA-verified literals, tokenised */
+  --fb-pin-fyi: #5b6469;
+  --fb-pin-suggestion: #0f6b7a;
+  --fb-pin-recommendation: #6b3fa0;
+  --fb-pin-plea: #a3231b;
+
+  /* z-index ladder. One place, so the order can be read at a glance. */
+  --fb-z-overlay: 2147482998;
+  --fb-z-pins: 2147482999;
+  --fb-z-trigger: 2147483000;
+  --fb-z-bar: 2147483001;
+  --fb-z-tag: 2147483002;
+  --fb-z-popover: 2147483003;
+  --fb-z-modal-backdrop: 2147483004;
+  --fb-z-modal: 2147483005;
+
+  font-family: var(--font-body, 'Inter', sans-serif);
+  color: var(--fb-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ================================================== 2. DARK (INERT) ======= */
+/* Never activated by feedback.js. Shipped so a future dark theme is a token
+   swap and not a rewrite. Kept after section 1 so it wins the cascade. */
+
+.cm-feedback[data-fb-theme='dark'] {
+  --fb-surface: rgba(27, 31, 37, 0.72);
+  --fb-surface-solid: #1b1f25;
+  --fb-canvas: #0b0d10;
+  --fb-hairline: rgba(255, 255, 255, 0.12);
+  --fb-control-border: #6d747c;
+  --fb-ink: #f5f5f7;
+  --fb-ink-muted: #a8b0b6;
+  --fb-accent: #7cc7ff;
+  --fb-accent-ink: #0b0d10;
+  --fb-aqua-tint: rgba(124, 199, 255, 0.18);
+  --fb-shadow: 0 24px 54px rgba(0, 0, 0, 0.6), 0 6px 16px rgba(0, 0, 0, 0.4);
+  --fb-ok: #6fd3a8;
+  --fb-warn: #e0b25c;
+  --fb-error: #ff8b84;
+}
+
+.cm-feedback[data-fb-theme='dark'] .cm-feedback__popover,
+.cm-feedback[data-fb-theme='dark'] .cm-feedback__modal,
+.cm-feedback[data-fb-theme='dark'] .cm-feedback__bar,
+.cm-feedback[data-fb-theme='dark'] .cm-feedback__draft {
+  background: rgba(21, 24, 29, 0.86);
+}
+
+/* ========================================================== 3. RESET ===== */
+
+.cm-feedback *,
+.cm-feedback *::before,
+.cm-feedback *::after {
+  box-sizing: border-box;
+}
+
+.cm-feedback [hidden] {
+  display: none !important;
+}
+
+/* ==================================================== 4. TRIGGER (FAB) ==== */
+
+.cm-feedback__trigger {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: var(--fb-z-trigger);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  height: 46px;
+  min-width: 46px;
+  max-width: 46px;
+  margin: 0;
+  padding: 0 13px;
+  overflow: hidden;
+  white-space: nowrap;
+
+  font: 600 15px/1 var(--font-body, 'Inter', sans-serif);
+  color: var(--fb-accent-ink);
+  /* 0.92 alpha so backdrop-filter actually has something to frost; white on
+     the composited #1c578f fill is 7.49:1. */
+  background: rgba(8, 72, 135, 0.92);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 999px;
+  box-shadow: var(--fb-shadow);
+  -webkit-backdrop-filter: var(--fb-blur);
+  backdrop-filter: var(--fb-blur);
+  cursor: pointer;
+
+  transition: max-width 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              padding 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              gap 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.cm-feedback__trigger-label {
+  display: inline-block;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-width 220ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 160ms ease;
+}
+
+/* Hover expansion is pointer-only: on touch, :hover latches to the last-tapped
+   element, so a second tap would leave the pill stuck open. Keyboard focus and
+   the pressed state still expand it, outside this media query. */
+@media (hover: hover) and (pointer: fine) {
+  .cm-feedback__trigger:hover {
+    max-width: 260px;
+    gap: 8px;
+    padding-inline: 14px 18px;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.16), 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  .cm-feedback__trigger:hover .cm-feedback__trigger-label {
+    max-width: 200px;
+    opacity: 1;
+  }
+}
+
+.cm-feedback__trigger:focus-visible {
+  max-width: 260px;
+  gap: 8px;
+  padding-inline: 14px 18px;
+  outline: 3px solid var(--fb-accent);
+  outline-offset: 3px;
+}
+
+.cm-feedback__trigger:focus-visible .cm-feedback__trigger-label {
+  max-width: 200px;
+  opacity: 1;
+}
+
+/* Inspect mode is on: aqua ring, not a background flip (the accent fill is the
+   brand and must not disappear while the widget is in use). */
+.cm-feedback__trigger[aria-pressed='true'] {
+  max-width: 260px;
+  gap: 8px;
+  padding-inline: 14px 18px;
+  box-shadow: 0 0 0 3px var(--fb-aqua-tint), var(--fb-shadow);
+}
+
+.cm-feedback__trigger[aria-pressed='true'] .cm-feedback__trigger-label {
+  max-width: 200px;
+  opacity: 1;
+}
+
+.cm-feedback__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  color: var(--fb-accent-ink);
+}
+
+/* ====================================================== 5. INSPECT BAR ==== */
+
+.cm-feedback__bar {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--fb-z-bar);
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(640px, calc(100vw - 32px));
+  padding: 8px 10px 8px 16px;
+
+  background: var(--fb-surface);
+  -webkit-backdrop-filter: var(--fb-blur);
+  backdrop-filter: var(--fb-blur);
+  color: var(--fb-ink);
+  border: 1px solid var(--fb-hairline);
+  border-radius: 999px;
+  box-shadow: var(--fb-shadow);
+  font-size: 14px;
+  line-height: 1.35;
+
+  /* Pointer-transparent: the bar is a status pill, not a control surface. It
+     floats over the site header, and a centred 560px pill overlaps the top-right
+     nav links — without this, inspect mode makes the navigation unhoverable and
+     unclickable, so nav items could not be commented on at all. Only the close
+     button re-enables pointer events. */
+  pointer-events: none;
+}
+
+.cm-feedback__bar[hidden] {
+  display: none;
+}
+
+.cm-feedback__bar-text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--fb-ink);
+  /* Takes the slack; the two buttons stay fixed width. Ellipsis beats a
+     wrapping pill when the viewport is narrow. */
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Clear button. Compact so the bar keeps its pill shape, and the only part of
+   the bar besides the close button that receives the pointer. */
+.cm-feedback__bar .cm-feedback__action {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 0 10px;
+  font: 500 13px/1 var(--font-body, 'Inter', sans-serif);
+  color: var(--fb-ink);
+  background: transparent;
+  border: 1px solid var(--fb-control-border);
+  border-radius: 999px;
+  cursor: pointer;
+  pointer-events: auto;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.cm-feedback__bar .cm-feedback__action:hover {
+  border-color: var(--fb-ink);
+  background: rgba(0, 0, 0, 0.07);
+}
+
+.cm-feedback__bar .cm-feedback__action:focus-visible {
+  border-color: var(--fb-ink);
+  outline: 2px solid var(--fb-accent);
+  outline-offset: 2px;
+}
+
+/* Armed state: the second click clears, so it has to look different. */
+.cm-feedback__bar .cm-feedback__action[data-armed="true"] {
+  color: var(--fb-surface);
+  background: var(--fb-ink);
+  border-color: var(--fb-ink);
+}
+
+/* SVG wrapper for the close glyph. Sized in px so the 14-unit viewBox renders
+   1:1 and the two strokes land on integer coordinates. */
+.cm-feedback__glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+}
+
+/* Announcements only. Not display:none - that drops it from the a11y tree. */
+.cm-feedback__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The bar is LIGHT now, so the close button needs a dark cue, not the old
+   white-on-ink patch (which was deleted with this rewrite). */
+.cm-feedback__bar .cm-feedback__close {
+  color: var(--fb-ink);
+  border-color: var(--fb-control-border);
+  /* The only part of the bar that must still receive the pointer. */
+  pointer-events: auto;
+}
+.cm-feedback__bar .cm-feedback__close:hover {
+  border-color: var(--fb-ink);
+  background: rgba(0, 0, 0, 0.07);
+}
+
+.cm-feedback__bar .cm-feedback__close:focus-visible {
+  border-color: var(--fb-ink);
+  outline: 2px solid var(--fb-accent);
+  outline-offset: 2px;
+}
+
+/* ============================== 6. SELECTION OVERLAY + TAG PILL (fixed) === */
+/* Both layers are positioned entirely by feedback.js:
+     overlay  left = rect.left - 8, top = rect.top - 8,
+              width = rect.width + 16, height = rect.height + 16
+     tag      clamped by JS into the viewport.
+   Therefore: no padding, no margin, no offset, no width/height here, and
+   box-sizing:border-box so the 2px border draws INSIDE the 8px expansion and
+   the overlay's outer rect equals the target rect + 8px on all four sides. */
+
+#fb-selection-overlay.cm-feedback__overlay {
+  position: fixed;
+  pointer-events: none;
+  z-index: var(--fb-z-overlay);
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  border: 2px solid var(--fb-accent);
+  background: var(--fb-aqua-tint);
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28) inset, 0 8px 24px rgba(0, 0, 0, 0.08);
+  /* One declaration list, not two: a later `transition` shorthand REPLACES the
+     earlier one, so the previous trailing `transition: opacity` silently
+     cancelled every geometry transition and the overlay snapped between
+     targets instead of gliding. */
+  transition: top 85ms cubic-bezier(0.25, 0.8, 0.25, 1),
+              left 85ms cubic-bezier(0.25, 0.8, 0.25, 1),
+              width 85ms cubic-bezier(0.25, 0.8, 0.25, 1),
+              height 85ms cubic-bezier(0.25, 0.8, 0.25, 1),
+              opacity 120ms linear;
+}
+
+#fb-selection-overlay.cm-feedback__overlay[hidden] {
+  display: none;
+}
+
+/* .cm-feedback__badge is the pre-rename name; kept in the same selector list so
+   a partially-applied JS change cannot leave the pill unstyled. */
+#fb-selection-tag.cm-feedback__tag-label,
+.cm-feedback__badge {
+  position: fixed;
+  pointer-events: none;
+  z-index: var(--fb-z-tag);
+  max-width: min(280px, calc(100vw - 16px));
+  padding: 4px 9px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  font: 600 12px/1.4 var(--font-body, 'Inter', sans-serif);
+  letter-spacing: 0.01em;
+  color: var(--fb-accent-ink);
+  background: var(--fb-accent);
+  border-radius: 999px;
+  box-shadow: var(--fb-shadow-sm);
+}
+
+#fb-selection-tag.cm-feedback__tag-label[hidden],
+.cm-feedback__badge[hidden] {
+  display: none;
+}
+
+/* ========================================================= 7. POPOVER ==== */
+
+.cm-feedback__popover {
+  position: fixed;
+  z-index: var(--fb-z-popover);
+  width: 380px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);          /* fallback line, keep BEFORE dvh */
+  max-height: calc(100dvh - 24px);         /* dynamic viewport when supported */
+  overflow: auto;
+  padding: 18px;
+  overscroll-behavior: contain;
+
+  background: var(--fb-surface);
+  -webkit-backdrop-filter: var(--fb-blur);
+  backdrop-filter: var(--fb-blur);
+  border: 1px solid var(--fb-hairline);
+  border-radius: var(--fb-radius);
+  box-shadow: var(--fb-shadow);
+}
+
+.cm-feedback__popover[hidden] {
+  display: none;
+}
+
+/* Applied by feedback.js when innerWidth <= MOBILE_MAX (must be 640, see §1.1).
+   !important because JS writes inline left/top on the desktop path. */
+.cm-feedback__popover--centered {
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%);
+  width: calc(100vw - 24px);
+  max-height: calc(100vh - 32px);          /* fallback line, keep BEFORE dvh */
+  max-height: calc(100dvh - 32px);
+}
+
+.cm-feedback__popover-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cm-feedback__popover-title {
+  margin: 0;
+  font: 600 17px/1.25 var(--font-display, 'Poppins', sans-serif);
+  color: var(--fb-ink);
+}
+
+.cm-feedback__context {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--fb-ink-muted);
+}
+
+.cm-feedback__note {
+  margin: 12px 0 16px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--fb-ink);
+  background: var(--fb-aqua-tint);
+  border: 1px solid var(--fb-hairline);
+  border-radius: var(--fb-radius-row);
+}
+
+/* Page-scoped status note, rendered only when the host page sets
+   <body data-fb-status-note="...">. It sits in the draft review, next to the
+   helper line, and reads as a note from the site owner. */
+.cm-feedback__note--status {
+  margin: 0 0 16px;
+  border-left: 3px solid var(--fb-accent, var(--brand-primary));
+}
+
+/* Generic close button. Section 5 re-tints it on the bar. */
+.cm-feedback__close {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font: 400 18px/1 var(--font-body, 'Inter', sans-serif);
+  color: var(--fb-ink);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.cm-feedback__close:hover,
+.cm-feedback__close:focus-visible {
+  background: rgba(0, 0, 0, 0.07);
+  border-color: var(--fb-control-border);
+}
+
+.cm-feedback__close:focus-visible {
+  outline: 2px solid var(--fb-accent);
+  outline-offset: 2px;
+}
+
+/* ============================================================ 8. FORM ==== */
+
+.cm-feedback__form {
+  display: grid;
+  gap: 14px;
+}
+
+.cm-feedback__legend {
+  padding: 0 2px;
+  margin-bottom: 6px;
+  font: 600 12px/1.3 var(--font-body, 'Inter', sans-serif);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fb-ink-muted);
+}
+
+/* ============================ 9. GROUPED-INSET TAG ROWS (main change) ===== */
+/* The fieldset is chrome-less and the HIG grouped-inset container is an inner
+   div. That split exists because a <legend> is notched into its own fieldset's
+   top border by every engine — putting the border on the fieldset would leave a
+   gap where the legend sits. */
+
+.cm-feedback__tags,
+.cm-feedback__reporter {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.cm-feedback__inset-group {
+  border: 1px solid var(--fb-hairline);
+  border-radius: 14px;
+  background: var(--fb-surface-solid);
+  overflow: hidden;
+}
+
+/* Flat 3-column grid so title and description stack in column 3 with no
+   wrapper element: [radio] [chip] title / description. */
+.cm-feedback__tag {
+  display: grid;
+  grid-template-columns: 16px auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: 10px;
+  row-gap: 2px;
+  padding: 10px 12px;
+  border-left: 3px solid transparent;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+/* Hairline separators BETWEEN rows only — the container has the outer border,
+   so no double line at the top or bottom. */
+.cm-feedback__tag + .cm-feedback__tag {
+  border-top: 1px solid var(--fb-hairline);
+}
+
+.cm-feedback__tag:hover {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+/* Defensive: if feedback.js wraps title+desc in a body span after all, this
+   keeps the two-line layout instead of letting the wrapper sit in column 3. */
+.cm-feedback__tag-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  grid-column: 2 / -1;
+  grid-row: 1 / span 2;
+  min-width: 0;
+}
+
+.cm-feedback__tag-input {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-self: start;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--fb-accent);
+}
+
+/* :has()-free fallback: the chip and the title follow the checked radio via
+   the sibling combinator, which every browser supports. Selection is visible
+   even where :has() does not exist. */
+.cm-feedback__tag-input:checked ~ .cm-feedback__chip {
+  color: var(--fb-accent-ink);
+  background: var(--fb-accent);
+  border-color: var(--fb-accent);
+}
+
+.cm-feedback__tag-input:checked ~ .cm-feedback__tag-title {
+  font-weight: 700;
+}
+
+/* :has() path: tints the whole row and pulls in the accent inset. Must come
+   AFTER the base .cm-feedback__tag rule (same specificity, later wins). */
+.cm-feedback__tag:has(.cm-feedback__tag-input:checked) {
+  background: var(--fb-aqua-tint);
+  border-left-color: var(--fb-accent);
+}
+
+.cm-feedback__tag:has(.cm-feedback__tag-input:focus-visible) {
+  outline: 2px solid var(--fb-accent);
+  outline-offset: -2px;
+}
+
+/* :has()-free focus ring: the radio itself always shows focus. */
+.cm-feedback__tag-input:focus-visible {
+  outline: 2px solid var(--fb-accent);
+  outline-offset: 2px;
+}
+
+.cm-feedback__chip {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: start;
+  align-self: center;
+  padding: 3px 7px;
+  font: 600 11px/1 var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  color: var(--fb-accent);
+  background: var(--fb-aqua-tint);
+  border: 1px solid rgba(8, 72, 135, 0.35);
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+
+.cm-feedback__tag-title {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--fb-ink);
+}
+
+/* .cm-feedback__tag-copy is the pre-rename name. */
+.cm-feedback__tag-desc,
+.cm-feedback__tag-copy {
+  display: block;
+  grid-column: 3;
+  grid-row: 2;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--fb-ink-muted);
+}
+
+/* ============================================== 10. FIELDS, HELPER, COUNTER = */
+
+.cm-feedback__field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cm-feedback__label {
+  font: 600 13px/1.3 var(--font-body, 'Inter', sans-serif);
+  color: var(--fb-ink);
+}
+
+/* Static helper: sits ABOVE the input (feedback.js places it there). */
+.cm-feedback__helper {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--fb-ink-muted);
+}
+
+/* Live counter: BELOW the textarea, right-aligned. */
+.cm-feedback__counter {
+  margin: 2px 0 0;
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: right;
+  color: var(--fb-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cm-feedback__counter--warn {
+  color: var(--fb-warn);
+  font-weight: 600;
+}
+
+.cm-feedback__counter--over {
+  color: var(--fb-error);
+  font-weight: 700;
+}
+
+/* Live username hint: BELOW the input. */
+.cm-feedback__hint {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--fb-ink-muted);
+}
+
+.cm-feedback__hint--ok {
+  color: var(--fb-ok);
+}
+
+.cm-feedback__hint--error {
+  color: var(--fb-error);
+  font-weight: 600;
+}
+
+.cm-feedback__input,
+.cm-feedback__textarea {
+  width: 100%;
+  padding: 10px 12px;
+  font: 400 15px/1.45 var(--font-body, 'Inter', sans-serif);
+  color: var(--fb-ink);
+  background: var(--fb-surface-solid);
+  border: 1px solid var(--fb-control-border);
+  border-radius: var(--fb-radius-row);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.cm-feedback__input::placeholder,
+.cm-feedback__textarea::placeholder {
+  color: var(--fb-ink-muted);
+  opacity: 1;
+}
+
+.cm-feedback__textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.cm-feedback__input:focus-visible,
+.cm-feedback__textarea:focus-visible {
+  outline: none;
+  border-color: var(--fb-accent);
+  box-shadow: 0 0 0 3px var(--fb-aqua-tint);
+}
+
+.cm-feedback__error {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fb-error);
+}
+
+.cm-feedback__error[hidden] {
+  display: none;
+}
+
+/* ============================================ 11. REPORTER GROUPED-INSET ==== */
+/* Chrome now comes from .cm-feedback__inset-group (see section 9); the fieldset
+   itself is borderless so the legend cannot notch a border. */
+
+.cm-feedback__row {
+  padding: 10px 12px;
+}
+
+.cm-feedback__row + .cm-feedback__row {
+  border-top: 1px solid var(--fb-hairline);
+}
+
+.cm-feedback__subscribe {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--fb-ink);
+  cursor: pointer;
+}
+
+.cm-feedback__checkbox {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--fb-accent);
+}
+
+.cm-feedback__checkbox:focus-visible {
+  outline: 2px solid var(--fb-accent);
+  outline-offset: 2px;
+}
+
+/* Dimmed while the subscribe gate is closed (username not yet valid). */
+.cm-feedback__subscribe:has(.cm-feedback__checkbox:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* :has()-free fallback for the same affordance. */
+.cm-feedback__checkbox:disabled + span {
+  opacity: 0.55;
+}
+
+/* ================================================= 12. FALLBACK + PRE ===== */
+
+.cm-feedback__fallback {
+  display: grid;
+  gap: 6px;
+}
+
+.cm-feedback__pre {
+  max-height: 180px;
+  margin: 0;
+  padding: 10px;
+  overflow: auto;
+  font: 400 12px/1.5 var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--fb-ink);
+  background: var(--fb-canvas);
+  border: 1px solid var(--fb-hairline);
+  border-radius: var(--fb-radius-row);
+}
+
+/* ==================================================== 13. ACTION BUTTONS == */
+
+.cm-feedback__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.cm-feedback__submit,
+.cm-feedback__copy,
+.cm-feedback__cancel {
+  min-height: 40px;
+  padding: 0 16px;
+  font: 600 14px/1 var(--font-body, 'Inter', sans-serif);
+  border: 1px solid transparent;
+  border-radius: var(--fb-radius-row);
+  cursor: pointer;
+  transition: background-color 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+}
+
+.cm-feedback__submit {
+  color: var(--fb-accent-ink);
+  background: var(--fb-accent);
+  border-color: var(--fb-accent);
+  box-shadow: var(--fb-shadow-sm);
+}
+
+.cm-feedback__copy {
+  color: var(--fb-ink);
+  background: var(--fb-surface-solid);
+  border-color: var(--fb-control-border);
+}
+
+.cm-feedback__cancel {
+  color: var(--fb-ink-muted);
+  background: transparent;
+  border-color: transparent;
+  text-decoration: underline;
+}
+
+.cm-feedback__submit:hover {
+  background: var(--brand-primary-hover, #063b70);
+}
+
+.cm-feedback__copy:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.cm-feedback__cancel:hover {
+  color: var(--fb-ink);
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.cm-feedback__copy:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.cm-feedback__submit:focus-visible,
+.cm-feedback__copy:focus-visible,
+.cm-feedback__cancel:focus-visible {
+  outline: 3px solid var(--fb-accent);
+  outline-offset: 2px;
+}
+
+.cm-feedback__offscreen {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  opacity: 0;
+}
+
+/* ============================================================= 14. PINS == */
+
+.cm-feedback__pins {
+  position: fixed;
+  inset: 0;
+  z-index: var(--fb-z-pins);
+  pointer-events: none;
+}
+
+.cm-feedback__pin {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+
+  font: 700 11px/1 var(--font-body, 'Inter', sans-serif);
+  color: #ffffff;
+  background: var(--fb-pin-fyi);
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.cm-feedback__pin[data-tag='fyi'] {
+  background: var(--fb-pin-fyi);
+}
+
+.cm-feedback__pin[data-tag='suggestion'] {
+  background: var(--fb-pin-suggestion);
+}
+
+.cm-feedback__pin[data-tag='recommendation'] {
+  background: var(--fb-pin-recommendation);
+}
+
+.cm-feedback__pin[data-tag='plea'] {
+  background: var(--fb-pin-plea);
+}
+
+.cm-feedback__pin:focus-visible {
+  outline: 3px solid var(--fb-accent);
+  outline-offset: 2px;
+}
+
+.cm-feedback__pin-tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 240px;
+  padding: 8px 10px;
+
+  font: 400 12.5px/1.4 var(--font-body, 'Inter', sans-serif);
+  text-align: left;
+  white-space: pre-wrap;
+  color: var(--fb-ink);
+  background: var(--fb-surface);
+  -webkit-backdrop-filter: var(--fb-blur);
+  backdrop-filter: var(--fb-blur);
+  border: 1px solid var(--fb-hairline);
+  border-radius: var(--fb-radius-row);
+  box-shadow: var(--fb-shadow-sm);
+  pointer-events: none;
+}
+
+/* ====================================================== 15. DRAFT MODAL === */
+/* Outranks the popover (--fb-z-modal 2147483005 > --fb-z-popover 2147483003).
+   It is aria-modal="true", so it also gets the scrim, which the popover does
+   not have. */
+
+.cm-feedback__modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--fb-z-modal-backdrop);
+  background: rgba(0, 0, 0, 0.28);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+.cm-feedback__modal-backdrop[hidden] {
+  display: none;
+}
+
+.cm-feedback__modal {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: var(--fb-z-modal);
+
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);          /* fallback line, keep BEFORE dvh */
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px;
+
+  background: var(--fb-surface);
+  -webkit-backdrop-filter: var(--fb-blur);
+  backdrop-filter: var(--fb-blur);
+  border: 1px solid var(--fb-hairline);
+  border-radius: 18px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24), 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.cm-feedback__modal[hidden] {
+  display: none;
+}
+
+.cm-feedback__modal-title {
+  margin: 0 0 4px;
+  font: 600 17px/1.25 var(--font-display, 'Poppins', sans-serif);
+  color: var(--fb-ink);
+}
+
+
+/* Scrollable monospace preview of the exact issue title/body/labels. */
+.cm-feedback__draft {
+  max-height: 34vh;
+  margin: 0 0 12px;
+  padding: 12px;
+  overflow: auto;
+  font: 400 12px/1.5 var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--fb-ink);
+  background: var(--fb-canvas);
+  border: 1px solid var(--fb-hairline);
+  border-radius: var(--fb-radius-row);
+}
+
+
+/* --- modal card + labelled draft fields ---------------------------------- */
+/* feedback.js wraps the modal contents in .cm-feedback__modal-card and labels
+   each draft field with .cm-feedback__draft-label, so the draft box holds mixed
+   content (labels + values) rather than one blob of text. The monospace /
+   pre-wrap that section 15 puts on .cm-feedback__draft is therefore reset here
+   and re-applied only to the value nodes, otherwise the labels would render in
+   monospace too. These rules sit after section 15 on purpose: they refine it. */
+
+.cm-feedback__modal-card {
+  min-width: 0;
+}
+
+.cm-feedback__modal .cm-feedback__draft {
+  font: inherit;
+  white-space: normal;
+}
+
+.cm-feedback__draft-label {
+  margin: 10px 0 2px;
+  font: 600 10px/1.4 var(--font-body, 'Inter', sans-serif);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fb-ink-muted);
+}
+
+.cm-feedback__draft-label:first-child {
+  margin-top: 0;
+}
+
+.cm-feedback__draft-title {
+  margin: 0;
+  font: 600 13px/1.4 var(--font-body, 'Inter', sans-serif);
+  color: var(--fb-ink);
+}
+
+.cm-feedback__draft-labels {
+  margin: 0;
+  font: 400 12px/1.5 var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  color: var(--fb-accent);
+  word-break: break-word;
+}
+
+/* The <pre> keeps its own monospace/pre-wrap from section 12; only the box is
+   relaxed so it sits inside the draft card without doubling the border. */
+.cm-feedback__draft .cm-feedback__draft-body {
+  max-height: 22vh;
+  margin: 0;
+  background: var(--fb-surface-solid);
+}
+
+.cm-feedback__draft-url {
+  margin: 0;
+  font: 400 11px/1.5 var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  word-break: break-all;
+  color: var(--fb-ink-muted);
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+/* Clipboard-blocked fallback inside the modal card. */
+.cm-feedback__modal-fallback {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+
+.cm-feedback__fallback-pre {
+  max-height: 140px;
+}
+
+/* ============================ 16. INSPECT CURSORS (page-level, documented) == */
+/* Cursor-only: nothing here mutates a page element's box, border or outline. */
+
+html.cm-fb-inspecting,
+html.cm-fb-inspecting body {
+  cursor: crosshair;
+}
+
+html.cm-fb-inspecting a,
+html.cm-fb-inspecting button,
+html.cm-fb-inspecting input,
+html.cm-fb-inspecting textarea,
+html.cm-fb-inspecting select,
+html.cm-fb-inspecting label,
+html.cm-fb-inspecting summary {
+  cursor: crosshair;
+}
+
+/* The widget keeps its own pointer semantics while inspecting. */
+html.cm-fb-inspecting .cm-feedback,
+html.cm-fb-inspecting .cm-feedback * {
+  cursor: auto;
+}
+
+html.cm-fb-inspecting .cm-feedback__pin,
+html.cm-fb-inspecting .cm-feedback button {
+  cursor: pointer;
+}
+
+/* ================================================== 17. SHORT VIEWPORTS ==== */
+/* Deliberately BEFORE the max-width: 640px block below. A short phone matches
+   both; the width block is later with equal specificity, so it must win. This
+   block therefore only trims padding, never the textarea min-height. */
+
+@media (max-height: 700px) {
+  .cm-feedback__popover {
+    padding: 14px;
+  }
+
+  .cm-feedback__note {
+    margin: 8px 0 12px;
+    padding: 8px 10px;
+  }
+
+  .cm-feedback__modal {
+    padding: 16px;
+  }
+
+  .cm-feedback__draft {
+    max-height: 28vh;
+  }
+}
+
+/* ==================================================== 18. MOBILE (<=640) === */
+
+@media (max-width: 640px) {
+  .cm-feedback__trigger {
+    right: 12px;
+    bottom: 12px;
+    height: 44px;
+    min-width: 44px;
+    max-width: 44px;
+    padding: 0 12px;
+  }
+
+  .cm-feedback__trigger:focus-visible,
+  .cm-feedback__trigger[aria-pressed='true'] {
+    max-width: 220px;
+    gap: 6px;
+    padding-inline: 12px 16px;
+  }
+
+  /* Pointer-only: a tapped trigger would otherwise stay latched open. */
+  @media (hover: hover) and (pointer: fine) {
+    .cm-feedback__trigger:hover {
+      max-width: 220px;
+      gap: 6px;
+      padding-inline: 12px 16px;
+    }
+  }
+
+  .cm-feedback__bar {
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    max-width: none;
+    transform: none;
+    font-size: 13px;
+    border-radius: var(--fb-radius);
+  }
+
+  .cm-feedback__bar-text {
+    font-size: 13px;
+  }
+
+  .cm-feedback__popover {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    padding: 16px;
+  }
+
+  .cm-feedback__popover--centered {
+    left: 12px !important;
+    right: 12px;
+    top: 12px !important;
+    transform: none;
+    width: auto;
+    max-height: calc(100vh - 24px);        /* fallback line, keep BEFORE dvh */
+    max-height: calc(100dvh - 24px);
+  }
+
+  .cm-feedback__modal {
+    left: 12px;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: auto;
+    padding: 16px;
+    max-height: calc(100vh - 24px);        /* fallback line, keep BEFORE dvh */
+    max-height: calc(100dvh - 24px);
+  }
+
+  .cm-feedback__actions > button {
+    flex: 1 1 auto;
+  }
+
+  /* Short phones (320x568 class): the form is scrollable, but keep the primary
+     action close to the comment instead of two screens down. */
+  .cm-feedback__textarea {
+    min-height: 72px;
+  }
+
+  .cm-feedback__tag {
+    padding: 9px 10px;
+    column-gap: 8px;
+  }
+
+  .cm-feedback__draft {
+    max-height: 30vh;
+  }
+}
+
+/* ================================================ 19. REDUCED MOTION ====== */
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-feedback__trigger,
+  .cm-feedback__trigger-label,
+  .cm-feedback__submit,
+  .cm-feedback__copy,
+  .cm-feedback__cancel,
+  .cm-feedback__close,
+  .cm-feedback__tag,
+  .cm-feedback__chip,
+  .cm-feedback__input,
+  .cm-feedback__textarea,
+  #fb-selection-overlay.cm-feedback__overlay {
+    transition: none;
+  }
+
+  .cm-feedback__popover--centered {
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (max-width: 640px) {
+  .cm-feedback__popover--centered {
+    transform: none;
+  }
+
+  .cm-feedback__modal {
+    transform: translateY(-50%);
+  }
+}
+
+/* ================================================== 20. FORCED COLORS ===== */
+/* backdrop-filter is dropped in forced-colors, so every frosted surface has to
+   fall back to a system colour pair. The overlay keeps a Highlight border. */
+
+@media (forced-colors: active) {
+  .cm-feedback__trigger,
+  .cm-feedback__bar,
+  .cm-feedback__popover,
+  .cm-feedback__modal,
+  .cm-feedback__pin-tip,
+  .cm-feedback__inset-group,
+  .cm-feedback__draft,
+  .cm-feedback__pre,
+  .cm-feedback__input,
+  .cm-feedback__textarea {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .cm-feedback__modal-backdrop {
+    background: Canvas;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  #fb-selection-overlay.cm-feedback__overlay {
+    border: 2px solid Highlight;
+    background: transparent;
+  }
+
+  #fb-selection-tag.cm-feedback__tag-label,
+  .cm-feedback__badge {
+    background: Highlight;
+    color: HighlightText;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .cm-feedback__chip {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+  }
+
+  .cm-feedback__submit,
+  .cm-feedback__copy,
+  .cm-feedback__cancel,
+  .cm-feedback__close {
+    background: ButtonFace;
+    color: ButtonText;
+    border: 1px solid ButtonText;
+    box-shadow: none;
+  }
+
+  .cm-feedback__pin {
+    background: Highlight;
+    color: HighlightText;
+    border: 2px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .cm-feedback__tag:has(.cm-feedback__tag-input:checked) {
+    background: Highlight;
+    color: HighlightText;
+    border-left-color: Highlight;
+  }
+
+  .cm-feedback__tag-input:checked ~ .cm-feedback__chip {
+    background: Highlight;
+    color: HighlightText;
+    border-color: CanvasText;
+  }
+}

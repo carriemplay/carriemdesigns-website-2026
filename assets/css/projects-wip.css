@@ -1,0 +1,39 @@
+/* ==========================================================================
+   projects.html only - Work in Progress shelf.
+
+   The feedback form itself is the shared widget (assets/js/feedback.js +
+   assets/css/feedback.css). This file only lays out the two WIP cards that
+   sit in front of it.
+
+   Values come from styles.css :root. Nothing here is declared outside a
+   .wip-* selector, so it cannot match on index, about, contact or portfolio.
+   ========================================================================== */
+
+/* .cards-3col is a three-column grid and this shelf holds two cards, so it
+   gets its own two-up grid instead of leaving a hole in the row. */
+.wip-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+/* .principle-card ships with an 8px gap; these cards carry two paragraphs and
+   a button, so they need the workhorse 16px. */
+.wip-card {
+  gap: var(--space-2);
+}
+
+.wip-card p {
+  color: var(--ink-body);
+}
+
+.wip-card__foot {
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+
+@media (max-width: 991px) {
+  .wip-grid {
+    grid-template-columns: 1fr;
+  }
+}
